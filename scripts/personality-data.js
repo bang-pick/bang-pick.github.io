@@ -472,12 +472,6 @@ export function scoreAnswers(answers) {
   return { totals, counts };
 }
 
-export function resultAxisValues(totals, counts) {
-  return [[0, 3], [1, 2], [6, 7], [4, 5]].map((group) =>
-    group.reduce((sum, axis) => sum + totals[axis] / counts[axis], 0) / group.length
-  );
-}
-
 export function compatibilityDistance(values, profile) {
   return profile.reduce((sum, value, axis) => {
     const target = axis === 0 || axis === 3 ? -values[axis] * 0.5 : values[axis];

@@ -6,13 +6,8 @@ const data = await import(`data:text/javascript;base64,${Buffer.from(await file(
 const html = await file('personality/index.html');
 const labels = [...html.matchAll(/<span data-copy="([^"]+)">([^<]*)<\/span>/g)].map(([, key, value]) => ({ dataset: { copy: key }, textContent: value }));
 const translations = await file('scripts/language.js');
-for (const { dataset: { copy } } of labels.filter(({ dataset }) => /^resultAxis\d/.test(dataset.copy))) {
-  assert(translations.includes(`"personality.${copy}"`), `Missing Japanese result copy: ${copy}`);
-}
 for (let axis = 0; axis < 8; axis++) {
-  for (const direction of ['Positive', 'Negative', 'Neutral']) {
-    assert(translations.includes(`"personality.detail${axis}${direction}"`));
-  }
+  assert(translations.includes(`"personality.axis${axis}"`));
 }
 const handlers = {};
 const documentHandlers = {};
@@ -45,15 +40,39 @@ assert.equal((app.innerHTML.match(/class="personality-axis"/g) || []).length, ax
 assert(!app.innerHTML.includes('personality-axis-character'));
 assert(!app.innerHTML.includes('personality-print-legend'));
 assert(!app.innerHTML.includes('personality-result-intro'));
-assert(app.innerHTML.includes('상대의 반응과 자신의 생각을 두루 살피면서 의견을 전하는 두 방식도 고르게 선택하셨네요.'));
-assert.equal((app.innerHTML.match(/class="personality-axis-description"/g) || []).length, 8);
-assert.equal((app.innerHTML.match(/class="personality-radar"/g) || []).length, 1);
-assert(app.innerHTML.includes('8가지 성향 자세히 보기'));
-assert(app.innerHTML.includes('나의 선택: 두 방향 사이'));
-assert(app.innerHTML.includes('class="personality-radar-middle"'));
-assert.equal((app.innerHTML.match(/class="personality-radar-number"/g) || []).length, 8);
-assert(!app.innerHTML.split('<div id="poster-preview"')[1].includes('class="personality-radar"'));
+assert(!app.innerHTML.includes('personality-axis-description'));
+assert.equal((app.innerHTML.match(/class="personality-axis-number"/g) || []).length, 16);
+assert.equal((app.innerHTML.match(/class="personality-axis-score">0<\/span>/g) || []).length, 16);
+assert.equal((app.innerHTML.match(/class="personality-shape-numbers"/g) || []).length, 4);
+for (let i = 1; i <= 8; i++) {
+  assert.equal((app.innerHTML.match(new RegExp(`class="personality-axis-number">${i}</span>`, 'g')) || []).length, 2);
+  assert.equal((app.innerHTML.match(new RegExp(`dominant-baseline="central">${i}</text>`, 'g')) || []).length, 4);
+}
+assert(!app.innerHTML.includes('personality-radar'));
+assert.equal((app.innerHTML.match(/class="personality-shape-user"/g) || []).length, 0);
+assert.equal((app.innerHTML.match(/personality-shape-chart personality-shape-user/g) || []).length, 2);
+assert.equal((app.innerHTML.match(/personality-shape-chart personality-shape-character/g) || []).length, 2);
+for (const result of app.innerHTML.split('<div id="poster-preview"')) {
+  assert(result.indexOf('class="personality-result-pair"') < result.indexOf('class="personality-shapes"'));
+}
+assert(app.innerHTML.includes('나의 성향'));
+assert.equal((app.innerHTML.match(/style="left:50%"/g) || []).length, 16);
+const userShape = app.innerHTML.match(/personality-shape-chart personality-shape-user[^>]*>.*?<polygon class="personality-shape-value" points="([^"]+)"/);
+assert.equal(userShape[1].split(' ')[0], '120.00,67.50');
 assert.equal((app.innerHTML.match(/class="personality-match"/g) || []).length, 8);
+assert.equal((app.innerHTML.match(/class="personality-result-score"/g) || []).length, 4);
+assert.equal((app.innerHTML.match(/class="personality-match-score"/g) || []).length, 8);
+assert(app.innerHTML.includes('유사도 '));
+const firstScore = app.innerHTML.match(/class="personality-result-score">유사도 (\d+)%/);
+const topDistances = globalThis.personalityTestImports.characters.map(c => data.profiles[c.id].reduce((sum, value) => sum + value ** 2, 0)).sort((a, b) => a - b);
+assert.equal(Number(firstScore[1]), Math.floor(100 * (1 - Math.sqrt(topDistances[0] / (data.axes.length * 36)))));
+const compatibleScore = app.innerHTML.match(/class="personality-result-score">상성도 (\d+)%/);
+const ranked = globalThis.personalityTestImports.characters.map((character, order) => ({ character, order, distance: data.profiles[character.id].reduce((sum, value) => sum + value ** 2, 0) })).sort((a, b) => a.distance - b.distance || a.order - b.order);
+const characterShape = app.innerHTML.match(/personality-shape-chart personality-shape-character[^>]*>.*?<polygon class="personality-shape-value" points="([^"]+)"/);
+const expectedY = (120 - 105 * (1 + data.profiles[ranked[0].character.id][0] / 3) / 2).toFixed(2);
+assert.equal(characterShape[1].split(' ')[0], `120.00,${expectedY}`);
+const compatibleDistance = Math.min(...ranked.slice(1).map(({ character }) => data.compatibilityDistance(Array(data.axes.length).fill(0), data.profiles[character.id])));
+assert.equal(Number(compatibleScore[1]), Math.floor(100 * (1 - Math.sqrt(compatibleDistance / ((data.axes.length - 2) * 36 + 2 * 4.5 ** 2)))));
 assert(!app.innerHTML.includes('personality-band-match'));
 assert(!app.innerHTML.includes('personality-band-result'));
 assert.equal((app.innerHTML.match(/class="personality-result-caption"/g) || []).length, 4);
@@ -78,11 +97,11 @@ assert.equal(status.textContent, '주소 선택 완료');
 language = 'ja';
 documentHandlers['app-language-change']();
 assert.equal((app.innerHTML.match(/日本語のセリフ/g) || []).length, 2);
-assert(app.innerHTML.includes('相手の反応とご自分の考えの両方に目を向けながら、意見の伝え方もどちらかに偏っていませんわね。'));
 assert(app.innerHTML.includes('あなたと相性のいいキャラクター'));
+assert(app.innerHTML.includes('類似度 '));
+assert(app.innerHTML.includes('相性度 '));
 assert(app.innerHTML.includes('制作者の主観が含まれています。'));
-assert(app.innerHTML.includes('8つの傾向を詳しく見る'));
-assert(app.innerHTML.includes('自分の選択: 両方の中間'));
+assert(app.innerHTML.includes('あなたの傾向'));
 assert(!app.innerHTML.includes('personality.detail'));
 language = 'ko';
 
@@ -107,6 +126,13 @@ for (let i = 0; i < data.questions.length; i++) {
     await click('next');
   }
 }
+await click('restart');
+await click('start');
+for (let i = 0; i < data.questions.length; i++) {
+  handlers.change({ target: { name: 'answer', value: '0' } });
+  await click('next');
+}
+assert(app.innerHTML.includes('class="personality-axis-score">+3</span>'));
 console.log('Personality result-link, restart and combined-choice progress passed.');
 
-function axesCount() { return 4 * 2; }
+function axesCount() { return 8 * 2; }

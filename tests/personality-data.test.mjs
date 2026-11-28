@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../scripts/personality-data.js', import.meta.url));
-const { axes, questions, profiles, scoreAnswers, resultAxisValues, compatibilityDistance } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+const { axes, questions, profiles, scoreAnswers, compatibilityDistance } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
 
 assert.equal(questions.length, 32);
 assert.equal(axes.length, 8);
@@ -15,9 +15,6 @@ const neutralAnswers = questions.map(([, text]) => text.ko.length - 1);
 const neutral = scoreAnswers(neutralAnswers);
 assert(neutral.counts.every((count) => count >= 3));
 assert(neutral.totals.every((total) => total === 0));
-assert.deepEqual(resultAxisValues(neutral.totals, neutral.counts), [0, 0, 0, 0]);
-assert.deepEqual(resultAxisValues([2, 3, -2, -4, 2, -1, 3, 6], [2, 3, 2, 4, 2, 1, 3, 6]), [0, 0, 1, 0]);
-assert.deepEqual(resultAxisValues([0, 0, 0, 0, 0, 0, -3, 0], [1, 1, 1, 1, 1, 1, 3, 1]), [0, 0, -0.5, 0]);
 assert(compatibilityDistance([3, 1, 0, 3, 0, 0, 0, 0], [-2, 1, 0, -2, 0, 0, 0, 0]) < compatibilityDistance([3, 1, 0, 3, 0, 0, 0, 0], [3, 1, 0, 3, 0, 0, 0, 0]));
 assert(compatibilityDistance([0, 3, 0, 0, 0, 0, 0, 0], [0, 3, 0, 0, 0, 0, 0, 0]) < compatibilityDistance([0, 3, 0, 0, 0, 0, 0, 0], [0, -3, 0, 0, 0, 0, 0, 0]));
 
