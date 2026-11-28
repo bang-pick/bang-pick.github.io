@@ -44,6 +44,24 @@
 .personality-axis-description { margin: 12px 0 0; color: var(--muted); font-size: 13px; line-height: 1.6; word-break: keep-all; }
 .personality-axis-track { position: relative; height: 7px; margin: 16px 0; border-radius: 5px; background: var(--line); }
 .personality-axis-user { position: absolute; top: 50%; width: 12px; height: 12px; border: 3px solid var(--accent); border-radius: 50%; background: var(--paper); transform: translate(-50%, -50%); }
+.personality-radar { margin-top: 16px; border: 1px solid var(--line); border-radius: 10px; }
+.personality-radar summary { padding: 14px 16px; font-size: 14px; font-weight: 700; cursor: pointer; }
+.personality-radar-content { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: center; padding: 12px 16px 20px; }
+.personality-radar-chart { display: block; width: 100%; max-width: 320px; margin: auto; }
+.personality-radar-grid { fill: none; stroke: var(--line); stroke-width: 1; }
+.personality-radar-middle { stroke: var(--muted); stroke-dasharray: 3 3; }
+.personality-radar-result { fill: var(--accent); fill-opacity: .18; stroke: var(--accent); stroke-width: 2; stroke-linejoin: round; }
+.personality-radar-labels { fill: var(--muted); font-size: 12px; font-weight: 700; }
+.personality-radar-legend { display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.personality-radar-legend li { display: flex; gap: 8px; min-width: 0; font-size: 12px; line-height: 1.5; }
+.personality-radar-number { flex: 0 0 20px; height: 20px; border-radius: 50%; background: var(--line); text-align: center; font-weight: 700; line-height: 20px; }
+.personality-radar-legend strong, .personality-radar-legend div > span { display: block; }
+.personality-radar-legend div > span { color: var(--muted); word-break: keep-all; }
+.personality-radar-legend .personality-radar-selected { color: var(--accent); }
+@media (max-width: 600px) {
+  .personality-radar-content { grid-template-columns: minmax(0, 1fr); }
+  .personality-radar-chart { width: 100%; max-width: 360px; }
+}
 .personality-matches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .personality-match { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;}
 .personality-match img { width: 56px; height: 56px; object-fit: cover; object-position: top; border-radius: 4px; background: var(--character-color, var(--paper)); }
@@ -83,6 +101,8 @@
 }
 @media (max-width: 760px) {
   .personality-panel { padding: 24px 20px; }
+  .personality-panel > .personality-axes { grid-template-columns: 1fr; }
+  .personality-panel > .personality-axes .personality-axis:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--line); }
   .personality-result-pair { gap: 8px; }
   .personality-character-line { padding: 10px 14px; }
   .personality-result-times { font-size: 22px; }

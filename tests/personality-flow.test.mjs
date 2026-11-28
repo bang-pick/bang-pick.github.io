@@ -9,7 +9,7 @@ const translations = await file('scripts/language.js');
 for (const { dataset: { copy } } of labels.filter(({ dataset }) => /^resultAxis\d/.test(dataset.copy))) {
   assert(translations.includes(`"personality.${copy}"`), `Missing Japanese result copy: ${copy}`);
 }
-for (let axis = 0; axis < 9; axis++) {
+for (let axis = 0; axis < 8; axis++) {
   for (const direction of ['Positive', 'Negative', 'Neutral']) {
     assert(translations.includes(`"personality.detail${axis}${direction}"`));
   }
@@ -20,7 +20,7 @@ const status = { textContent: '' };
 const field = { focus() {}, select() { this.selected = true; } };
 const app = { innerHTML: '', addEventListener: (name, fn) => { handlers[name] = fn; }, querySelector: (selector) => selector === '.personality-share-status' ? status : selector === '#personality-share-url' ? field : { disabled: false, focus() {} } };
 const saved = new Map();
-const choices = data.questions.map(([axis]) => Array.isArray(axis) ? 4 : 2);
+const choices = data.questions.map(([, text]) => text.ko.length - 1);
 const hash = `#result=${choices.join('')}`;
 globalThis.document = {
   querySelector: (selector) => selector === '#personality-app' ? app : { content: { querySelectorAll: () => labels } },
@@ -45,8 +45,14 @@ assert.equal((app.innerHTML.match(/class="personality-axis"/g) || []).length, ax
 assert(!app.innerHTML.includes('personality-axis-character'));
 assert(!app.innerHTML.includes('personality-print-legend'));
 assert(!app.innerHTML.includes('personality-result-intro'));
-assert(app.innerHTML.includes('자신의 생각과 상대의 반응을 고르게 선택하셨네요'));
+assert(app.innerHTML.includes('상대의 반응과 자신의 생각을 두루 살피면서 의견을 전하는 두 방식도 고르게 선택하셨네요.'));
 assert.equal((app.innerHTML.match(/class="personality-axis-description"/g) || []).length, 8);
+assert.equal((app.innerHTML.match(/class="personality-radar"/g) || []).length, 1);
+assert(app.innerHTML.includes('8가지 성향 자세히 보기'));
+assert(app.innerHTML.includes('나의 선택: 두 방향 사이'));
+assert(app.innerHTML.includes('class="personality-radar-middle"'));
+assert.equal((app.innerHTML.match(/class="personality-radar-number"/g) || []).length, 8);
+assert(!app.innerHTML.split('<div id="poster-preview"')[1].includes('class="personality-radar"'));
 assert.equal((app.innerHTML.match(/class="personality-match"/g) || []).length, 8);
 assert(!app.innerHTML.includes('personality-band-match'));
 assert(!app.innerHTML.includes('personality-band-result'));
@@ -71,26 +77,34 @@ assert.equal(status.textContent, '주소 선택 완료');
 language = 'ja';
 documentHandlers['app-language-change']();
 assert.equal((app.innerHTML.match(/日本語のセリフ/g) || []).length, 2);
-assert(app.innerHTML.includes('会話では自分の考えと相手の反応を同じくらい選ばれましたのね。'));
+assert(app.innerHTML.includes('相手の反応とご自分の考えの両方に目を向けながら、意見の伝え方もどちらかに偏っていませんわね。'));
 assert(app.innerHTML.includes('あなたと相性のいいキャラクター'));
+assert(app.innerHTML.includes('8つの傾向を詳しく見る'));
+assert(app.innerHTML.includes('自分の選択: 両方の中間'));
 assert(!app.innerHTML.includes('personality.detail'));
 language = 'ko';
 
 await handlers.click({ target: { closest: () => ({ dataset: { action: 'restart' } }) } });
 assert(app.innerHTML.includes('data-action="start"'));
-assert.equal(JSON.parse(saved.get('bang-pick-personality')).screen, 'intro');
+assert.equal(JSON.parse(saved.get('bang-pick-personality-20261128-32')).screen, 'intro');
 const click = (action) => handlers.click({ target: { closest: () => ({ dataset: { action } }) } });
 await click('start');
-for (let i = 0; i < 7; i++) {
-  handlers.change({ target: { name: 'answer', value: '0' } });
+for (let i = 0; i < data.questions.length; i++) {
+  const [axis, question] = data.questions[i];
+  if (Array.isArray(axis)) {
+    assert(app.innerHTML.includes('value="3"'));
+    assert(!app.innerHTML.includes('value="4"'));
+  }
+  const answer = question.ko.length - 1;
+  handlers.change({ target: { name: 'answer', value: String(answer) } });
   await click('next');
+  assert.equal(JSON.parse(saved.get('bang-pick-personality-20261128-32')).answers[i], answer);
+  if (i < data.questions.length - 1) {
+    await click('previous');
+    assert(app.innerHTML.includes(`value="${answer}" checked`));
+    await click('next');
+  }
 }
-assert(app.innerHTML.includes('value="4"'));
-handlers.change({ target: { name: 'answer', value: '4' } });
-await click('next');
-assert.equal(JSON.parse(saved.get('bang-pick-personality')).answers[7], 4);
-await click('previous');
-assert(app.innerHTML.includes('value="4" checked'));
 console.log('Personality result-link, restart and combined-choice progress passed.');
 
 function axesCount() { return 4 * 2; }
