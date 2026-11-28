@@ -8,7 +8,6 @@
 .personality-button { min-height: 46px; padding: 12px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .personality-button.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
 .personality-button:disabled { opacity: .45; cursor: default; }
-.personality-button:focus-visible, .personality-option:focus-within { outline: 2px solid var(--accent); outline-offset: 3px; }
 .personality-progress { display: flex; justify-content: space-between; color: var(--muted); font-size: 13px; font-weight: 600; }
 .personality-progress-bar { height: 6px; margin: 12px 0 32px; overflow: hidden; border-radius: 10px; background: var(--line); }
 .personality-progress-bar span { display: block; height: 100%; background: var(--accent); transition: width .18s ease; }
