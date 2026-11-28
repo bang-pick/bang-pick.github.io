@@ -16,10 +16,12 @@ for (let axis = 0; axis < 9; axis++) {
 }
 const handlers = {};
 const documentHandlers = {};
-const app = { innerHTML: '', addEventListener: (name, fn) => { handlers[name] = fn; }, querySelector: () => ({ disabled: false, focus() {} }) };
+const status = { textContent: '' };
+const field = { focus() {}, select() { this.selected = true; } };
+const app = { innerHTML: '', addEventListener: (name, fn) => { handlers[name] = fn; }, querySelector: (selector) => selector === '.personality-share-status' ? status : selector === '#personality-share-url' ? field : { disabled: false, focus() {} } };
 const saved = new Map();
 const choices = data.questions.map(([axis]) => Array.isArray(axis) ? 4 : 2);
-const hash = `#result=v9.${choices.join('')}`;
+const hash = `#result=${choices.join('')}`;
 globalThis.document = {
   querySelector: (selector) => selector === '#personality-app' ? app : { content: { querySelectorAll: () => labels } },
   addEventListener: (name, fn) => { documentHandlers[name] = fn; }, fonts: { ready: Promise.resolve() },
@@ -32,11 +34,12 @@ const japanese = Object.fromEntries([...translations.matchAll(/"(personality\.[^
 globalThis.personalityTestImports = {
   getLanguage: () => language, bandName: (band) => band.name, characterName: (character) => character.name,
   t: (key) => japanese[key] ?? key, current: data,
-  bands: [{ id: 'test', name: 'Test', color: '#000', logo: 'test.png' }],
-  characters: ['chihaya-anon', 'nagasaki-soyo', 'takamatsu-tomori', 'shiina-taki', 'kaname-rana', 'toyama-kasumi'].map((id) => ({ id, band: 'test', name: id, japanese: id, image: 'test.png', color: '#000', part: 'Gt.' })),
+  characterLines: Object.fromEntries(['chihaya-anon', 'nagasaki-soyo', 'takamatsu-tomori', 'shiina-taki', 'kaname-rana', 'toyama-kasumi'].map((id) => [id, { ko: '한국어 대사', ja: '日本語のセリフ' }])),
+  bands: ['test', 'test2', 'test3'].map((id) => ({ id, name: id, color: '#000', logo: 'test.png' })),
+  characters: ['chihaya-anon', 'nagasaki-soyo', 'takamatsu-tomori', 'shiina-taki', 'kaname-rana', 'toyama-kasumi'].map((id, index) => ({ id, band: index < 4 ? 'test' : index === 4 ? 'test2' : 'test3', name: id, japanese: id, image: 'test.png', color: '#000', part: 'Gt.' })),
   fitPosterPreview() {}, savePosterImage() {},
 };
-const source = (await file('scripts/personality.js')).replace(/^import .*;\s*$/gm, '').replace(/^/, 'const { getLanguage, bandName, characterName, t, current, bands, characters, fitPosterPreview, savePosterImage } = globalThis.personalityTestImports;\n');
+const source = (await file('scripts/personality.js')).replace(/^import .*;\s*$/gm, '').replace(/^/, 'const { getLanguage, bandName, characterName, t, current, characterLines, bands, characters, fitPosterPreview, savePosterImage } = globalThis.personalityTestImports;\n');
 await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 assert.equal((app.innerHTML.match(/class="personality-axis"/g) || []).length, axesCount());
 assert(!app.innerHTML.includes('personality-axis-character'));
@@ -45,11 +48,29 @@ assert(!app.innerHTML.includes('personality-result-intro'));
 assert(app.innerHTML.includes('자신의 생각과 상대의 반응을 고르게 선택하셨네요'));
 assert.equal((app.innerHTML.match(/class="personality-axis-description"/g) || []).length, 8);
 assert.equal((app.innerHTML.match(/class="personality-match"/g) || []).length, 8);
+assert(!app.innerHTML.includes('personality-band-match'));
+assert(!app.innerHTML.includes('personality-band-result'));
 assert.equal((app.innerHTML.match(/class="personality-result-caption"/g) || []).length, 4);
 assert(app.innerHTML.includes('나와 어울리는 캐릭터'));
-assert(app.innerHTML.includes('result=v9.'));
+assert(app.innerHTML.includes(`result=${choices.join('')}`));
+assert.equal((app.innerHTML.match(/한국어 대사/g) || []).length, 2);
+const icon = { innerHTML: '' };
+const button = { dataset: { action: 'copy' }, querySelector: () => icon, setAttribute: (name, value) => { button[name] = value; } };
+let copiedUrl;
+Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { clipboard: { writeText: async (value) => { copiedUrl = value; } } } });
+await handlers.click({ target: { closest: () => button } });
+assert.equal(copiedUrl, `https://example.test/personality/${hash}`);
+assert(icon.innerHTML.includes('M20 6 9 17l-5-5'));
+assert.equal(button['aria-label'], '링크 복사 완료');
+assert.equal(status.textContent, '');
+globalThis.navigator.clipboard.writeText = async () => { throw new Error('clipboard unavailable'); };
+await handlers.click({ target: { closest: () => button } });
+assert(icon.innerHTML.includes('<rect'));
+assert.equal(field.selected, true);
+assert.equal(status.textContent, '주소 선택 완료');
 language = 'ja';
 documentHandlers['app-language-change']();
+assert.equal((app.innerHTML.match(/日本語のセリフ/g) || []).length, 2);
 assert(app.innerHTML.includes('会話では自分の考えと相手の反応を同じくらい選ばれましたのね。'));
 assert(app.innerHTML.includes('あなたと相性のいいキャラクター'));
 assert(!app.innerHTML.includes('personality.detail'));
@@ -57,7 +78,7 @@ language = 'ko';
 
 await handlers.click({ target: { closest: () => ({ dataset: { action: 'restart' } }) } });
 assert(app.innerHTML.includes('data-action="start"'));
-assert.equal(JSON.parse(saved.get('bang-pick-personality-v9')).screen, 'intro');
+assert.equal(JSON.parse(saved.get('bang-pick-personality')).screen, 'intro');
 const click = (action) => handlers.click({ target: { closest: () => ({ dataset: { action } }) } });
 await click('start');
 for (let i = 0; i < 7; i++) {
@@ -67,7 +88,7 @@ for (let i = 0; i < 7; i++) {
 assert(app.innerHTML.includes('value="4"'));
 handlers.change({ target: { name: 'answer', value: '4' } });
 await click('next');
-assert.equal(JSON.parse(saved.get('bang-pick-personality-v9')).answers[7], 4);
+assert.equal(JSON.parse(saved.get('bang-pick-personality')).answers[7], 4);
 await click('previous');
 assert(app.innerHTML.includes('value="4" checked'));
 console.log('Personality result-link, restart and combined-choice progress passed.');

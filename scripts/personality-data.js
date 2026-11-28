@@ -429,7 +429,6 @@ export const questions = [
   }],
 ];
 
-// 복합 문항은 두 축의 선택을 각각 기록하고, 중립은 양쪽 모두 0으로 기록한다.
 export function scoreAnswers(answers) {
   const totals = axes.map(() => 0);
   const counts = axes.map(() => 0);
@@ -445,14 +444,12 @@ export function scoreAnswers(answers) {
   return { totals, counts };
 }
 
-// 결과 화면의 막대는 원래 축의 점수를 같은 비중으로 합친다.
 export function resultAxisValues(totals, counts) {
   return [[0, 4, 8], [1, 3], [2], [5, 6]].map((group) =>
     group.reduce((sum, axis) => sum + totals[axis] / counts[axis], 0) / group.length
   );
 }
 
-// 관계를 여는 방식과 방향을 정하는 방식은 완만한 보완을, 나머지는 유사함을 반영한다.
 export function compatibilityDistance(values, profile) {
   return profile.reduce((sum, value, axis) => {
     const target = axis === 0 || axis === 4 ? -values[axis] * 0.5 : values[axis];
@@ -460,19 +457,18 @@ export function compatibilityDistance(values, profile) {
   }, 0);
 }
 
-// 각 캐릭터의 값은 위 axes 순서와 같다. 팬 해석에 따른 -3~3의 값이다.
 export const profiles = {
-  'toyama-kasumi': [3,3,3,3,3,2,2,0,2], 'hanazono-tae': [0,3,0,3,-1,2,1,-2,2], 'ushigome-rimi': [-2,-2,-1,-1,-2,-2,0,2,-2], 'yamabuki-saya': [1,-2,0,-1,-2,0,1,3,-1], 'ichigaya-arisa': [-2,-1,0,-1,0,-1,-2,1,2],
+  'toyama-kasumi': [3,3,2,3,3,2,2,0,2], 'hanazono-tae': [0,3,0,3,-1,2,1,-2,2], 'ushigome-rimi': [-2,-2,0,0,-2,-2,0,2,-2], 'yamabuki-saya': [1,-2,0,-1,-2,0,1,3,-1], 'ichigaya-arisa': [-2,-1,0,-1,0,-1,-2,1,2],
   'mitake-ran': [-2,0,0,1,1,-1,-2,0,2], 'aoba-moca': [-1,2,-1,1,-2,2,-1,2,1], 'uehara-himari': [3,2,3,1,2,-1,2,2,1], 'udagawa-tomoe': [1,1,2,0,-1,1,1,2,2], 'hazawa-tsugumi': [1,-2,1,-1,-1,-1,1,3,-1],
-  'maruyama-aya': [2,0,3,1,2,-2,2,2,-1], 'hikawa-hina': [3,3,2,3,2,3,2,-3,3], 'shirasagi-chisato': [0,-2,-1,-1,1,1,-2,2,-1], 'yamato-maya': [-1,-1,1,0,-2,-1,1,1,0], 'wakamiya-eve': [2,1,3,1,0,1,2,1,2],
-  'minato-yukina': [-1,-2,1,0,3,1,-1,0,2], 'hikawa-sayo': [-2,-3,0,-2,1,-1,-1,2,2], 'imai-lisa': [3,-1,2,-1,-2,1,1,3,-1], 'udagawa-ako': [2,2,3,2,1,1,2,-1,2], 'shirokane-rinko': [-3,-2,-2,-1,-2,-2,-2,2,-3],
-  'tsurumaki-kokoro': [3,3,3,3,2,3,3,-3,3], 'seta-kaoru': [2,1,3,2,2,2,0,0,3], 'kitazawa-hagumi': [3,3,3,2,0,2,2,0,2], 'matsubara-kanon': [-2,-2,-1,0,-2,-3,-1,3,-2], 'michelle': [0,-2,-1,-1,-2,0,-1,3,-1],
+  'maruyama-aya': [2,0,3,1,2,-2,2,2,-1], 'hikawa-hina': [3,3,2,3,2,2,2,-3,3], 'shirasagi-chisato': [0,-2,-1,-1,1,1,-2,2,-1], 'yamato-maya': [-1,-1,1,0,-2,-1,1,1,0], 'wakamiya-eve': [2,1,3,1,0,1,2,1,2],
+  'minato-yukina': [-1,-2,1,0,3,1,-1,0,2], 'hikawa-sayo': [-2,-3,0,-2,1,-1,-1,2,2], 'imai-lisa': [3,-1,2,-1,-2,1,1,3,-1], 'udagawa-ako': [2,2,3,2,1,1,2,-1,2], 'shirokane-rinko': [-2,-2,-1,1,-1,-1,-1,2,-2],
+  'tsurumaki-kokoro': [3,3,3,3,2,3,3,-2,3], 'seta-kaoru': [2,1,3,2,2,2,0,0,3], 'kitazawa-hagumi': [3,2,3,2,0,2,2,0,2], 'matsubara-kanon': [-2,-2,-1,0,-2,-3,-1,3,-2], 'michelle': [0,-2,-1,-1,-2,0,-1,3,-1],
   'kurata-mashiro': [-3,-2,0,-2,-2,-3,-2,1,2], 'kirigaya-toko': [3,2,3,3,2,2,2,0,2], 'hiromachi-nanami': [0,1,-1,0,-2,-2,-2,2,-1], 'futaba-tsukushi': [1,-1,2,-1,2,-2,1,2,1], 'yashio-rui': [-2,-2,1,0,1,1,-1,1,2],
-  'layer-wakana-rei': [0,-1,1,-1,-2,1,-1,2,1], 'lock-asahi-rokka': [1,-1,2,1,-1,-2,2,1,1], 'masking-sato-masuki': [1,1,1,0,-1,2,1,1,2], 'pareo-nyubara-reona': [2,1,3,1,-2,-1,0,1,2], 'chu-tamade-chiyu': [2,1,3,3,3,0,-1,-3,3],
-  'takamatsu-tomori': [-3,-2,1,1,-2,-3,-1,3,-2], 'chihaya-anon': [3,2,2,2,3,-1,1,1,2], 'kaname-rana': [2,3,-1,3,-2,3,-1,-3,3], 'nagasaki-soyo': [0,-2,-2,-1,-1,-1,-3,3,-2], 'shiina-taki': [-2,0,0,-1,0,-1,-3,1,2],
-  'misumi-uika': [2,0,0,0,-1,-1,-2,3,-1], 'wakaba-mutsumi': [-3,-2,-3,-1,-2,-2,-3,2,2], 'yahata-umiri': [-1,-1,0,0,-2,1,-2,3,-1], 'yutenji-nyamu': [3,0,2,2,2,1,-2,2,2], 'togawa-sakiko': [0,-2,-2,1,3,-2,-3,0,-1],
+  'layer-wakana-rei': [0,-1,1,-1,-2,1,-1,2,1], 'lock-asahi-rokka': [1,-1,2,1,-1,-2,2,1,1], 'masking-sato-masuki': [1,1,1,0,-1,2,1,1,2], 'pareo-nyubara-reona': [2,1,3,1,-2,-1,0,1,2], 'chu-tamade-chiyu': [2,1,2,3,3,0,-1,-2,3],
+  'takamatsu-tomori': [-3,-2,1,1,-2,-3,-1,2,-2], 'chihaya-anon': [3,2,2,2,3,-1,1,1,2], 'kaname-rana': [2,3,-1,3,-2,2,-1,-3,3], 'nagasaki-soyo': [0,-2,-2,-1,-1,-1,-3,3,-2], 'shiina-taki': [-2,0,0,-1,0,-1,-3,1,2],
+  'misumi-uika': [2,0,0,0,-1,-1,-2,3,-1], 'wakaba-mutsumi': [-3,-2,-1,-1,-2,-2,-3,2,2], 'yahata-umiri': [-1,-1,0,0,-2,1,-2,3,-1], 'yutenji-nyamu': [3,0,2,2,2,1,-2,2,2], 'togawa-sakiko': [0,-2,-2,1,3,-2,-3,0,-1],
   'nakamachi-arale': [1,2,2,3,2,-1,-1,0,3], 'miyanaga-nonoka': [3,3,3,1,0,1,1,1,2], 'minetsuki-ritsu': [0,-1,1,1,-1,-2,-2,2,-1], 'fuji-miyako': [-2,-2,0,1,-1,-1,-1,0,1], 'sengoku-yuno': [-1,2,2,2,1,1,1,-1,2],
-  'shiomi-hotaru': [-1,1,1,0,-3,-2,-3,3,-2], 'izawa-natsume': [1,-1,2,0,2,1,0,2,3], 'kotohira-nagi': [-1,-1,0,-2,-1,-2,-1,1,1], 'hamasaki-mahoro': [2,-2,2,1,1,0,1,1,0], 'izumi-houka': [2,3,0,3,2,-2,-3,2,0], 'sawami-kanata': [3,3,2,3,3,0,-3,2,2],
-  'suga-raika': [3,3,2,2,3,1,2,0,2], 'mahashi-miku': [1,-2,2,-2,1,0,-2,1,1], 'yakura-yomogi': [-3,-2,-1,-2,-2,-3,-3,3,-3], 'umezato-chieri': [2,2,1,1,2,3,1,0,2], 'shinomiya-shizuku': [-1,-2,0,1,-2,0,-2,1,0],
+  'shiomi-hotaru': [-1,1,1,0,-1,-2,-3,3,-2], 'izawa-natsume': [1,-1,2,0,2,1,0,2,3], 'kotohira-nagi': [-1,-1,0,-2,-1,-2,-1,1,1], 'hamasaki-mahoro': [2,-2,2,1,1,0,1,1,0], 'izumi-houka': [2,2,0,2,2,-2,-3,2,0], 'sawami-kanata': [3,3,2,3,3,0,-2,2,2],
+  'suga-raika': [3,2,2,2,3,1,2,0,2], 'mahashi-miku': [1,-2,2,-2,1,0,-2,1,1], 'yakura-yomogi': [-3,-2,-1,-2,-2,-3,-3,3,-3], 'umezato-chieri': [2,2,1,1,2,3,1,0,2], 'shinomiya-shizuku': [-1,-2,0,1,-2,0,-2,1,0],
 };
 
