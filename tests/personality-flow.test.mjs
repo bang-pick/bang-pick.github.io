@@ -133,6 +133,7 @@ for (let i = 0; i < data.questions.length; i++) {
   await click('next');
 }
 assert(app.innerHTML.includes('class="personality-axis-score">+3</span>'));
+assert.match(app.innerHTML, /class="personality-axis-score">\+3<\/span>.*?style="left:100%".*?천천히 가까워짐<\/span><span>먼저 다가감/);
 console.log('Personality result-link, restart and combined-choice progress passed.');
 
 function axesCount() { return 8 * 2; }

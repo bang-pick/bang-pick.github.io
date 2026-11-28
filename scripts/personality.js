@@ -114,10 +114,10 @@ function render() {
       const [title, positive, negative] = lang === 'ja' ? t(`personality.axis${i}`).split('|') : axis;
       const value = totals[i] / counts[i];
       const direction = Math.abs(value) < 1e-10 ? c.neutral : value > 0 ? positive : negative;
-      const position = (1 - value) / 2 * 100;
+      const position = (1 + value) / 2 * 100;
       const axisScore = Math.round(30 * value) / 10;
       const scoreLabel = `${axisScore > 0 ? '+' : ''}${axisScore}`;
-      return `<div class="personality-axis"><div class="personality-axis-head"><span><span class="personality-axis-number">${i + 1}</span>${escape(title)}</span><span class="personality-axis-score">${scoreLabel}</span></div><div class="personality-axis-track" role="img" aria-label="${escape(title)}: ${escape(direction)}"><span class="personality-axis-user" style="left:${position}%"></span></div><div class="personality-axis-labels"><span>${escape(positive)}</span><span>${escape(negative)}</span></div></div>`;
+      return `<div class="personality-axis"><div class="personality-axis-head"><span><span class="personality-axis-number">${i + 1}</span>${escape(title)}</span><span class="personality-axis-score">${scoreLabel}</span></div><div class="personality-axis-track" role="img" aria-label="${escape(title)}: ${escape(direction)}"><span class="personality-axis-user" style="left:${position}%"></span></div><div class="personality-axis-labels"><span>${escape(negative)}</span><span>${escape(positive)}</span></div></div>`;
     }).join('');
     const score = (distance, maxDistance) => Math.floor(100 * (1 - Math.sqrt(distance / maxDistance)));
     const similarityText = (distance) => `${escape(c.similarity)} ${score(distance, current.axes.length * 36)}%`;
