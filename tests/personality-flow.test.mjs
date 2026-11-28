@@ -57,7 +57,8 @@ assert.equal((app.innerHTML.match(/class="personality-match"/g) || []).length, 8
 assert(!app.innerHTML.includes('personality-band-match'));
 assert(!app.innerHTML.includes('personality-band-result'));
 assert.equal((app.innerHTML.match(/class="personality-result-caption"/g) || []).length, 4);
-assert(app.innerHTML.includes('나와 어울리는 캐릭터'));
+assert(app.innerHTML.includes('나와 어울리는 방캐'));
+assert(app.innerHTML.includes('제작자의 주관이 섞여있습니다.'));
 assert(app.innerHTML.includes(`result=${choices.join('')}`));
 assert.equal((app.innerHTML.match(/한국어 대사/g) || []).length, 2);
 const icon = { innerHTML: '' };
@@ -79,6 +80,7 @@ documentHandlers['app-language-change']();
 assert.equal((app.innerHTML.match(/日本語のセリフ/g) || []).length, 2);
 assert(app.innerHTML.includes('相手の反応とご自分の考えの両方に目を向けながら、意見の伝え方もどちらかに偏っていませんわね。'));
 assert(app.innerHTML.includes('あなたと相性のいいキャラクター'));
+assert(app.innerHTML.includes('制作者の主観が含まれています。'));
 assert(app.innerHTML.includes('8つの傾向を詳しく見る'));
 assert(app.innerHTML.includes('自分の選択: 両方の中間'));
 assert(!app.innerHTML.includes('personality.detail'));

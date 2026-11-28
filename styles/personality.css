@@ -66,6 +66,7 @@
 .personality-match { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;}
 .personality-match img { width: 56px; height: 56px; object-fit: cover; object-position: top; border-radius: 4px; background: var(--character-color, var(--paper)); }
 .personality-match span { display: block; color: var(--muted); font-size: 12px; }
+.personality-result-note { margin: 20px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; word-break: keep-all; }
 .personality-share-controls { display: flex; gap: 10px; }
 .personality-share-controls input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
 .personality-copy-button { display: inline-flex; flex: 0 0 46px; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0; }

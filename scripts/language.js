@@ -55,6 +55,7 @@ const messages = {
   },
   ja: {
     "personality.similarCharacter": "あなたに似ているキャラクター",
+    "personality.resultNote": "制作者の主観が含まれています。相性のよいキャラクターは、一般的なカップリングではなく性格の組み合わせから算出しています。",
     "personality.compatibleCharacter": "あなたと相性のいいキャラクター",
     "personality.radarTitle": "8つの傾向を詳しく見る",
     "personality.radarInner": "内側",
