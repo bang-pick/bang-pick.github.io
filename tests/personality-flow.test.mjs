@@ -16,7 +16,7 @@ const field = { focus() {}, select() { this.selected = true; } };
 const app = { innerHTML: '', addEventListener: (name, fn) => { handlers[name] = fn; }, querySelector: (selector) => selector === '.personality-share-status' ? status : selector === '#personality-share-url' ? field : { disabled: false, focus() {} } };
 const saved = new Map();
 const choices = data.questions.map(([, text]) => text.ko.length - 1);
-const hash = `#result=v3-${choices.join('')}`;
+const hash = `#result=v4-${choices.join('')}`;
 globalThis.document = {
   querySelector: (selector) => selector === '#personality-app' ? app : { content: { querySelectorAll: () => labels } },
   addEventListener: (name, fn) => { documentHandlers[name] = fn; }, fonts: { ready: Promise.resolve() },
@@ -86,7 +86,7 @@ const sampleValues = [-0.75, -1.2, -2.25, -1.5, -1.8, -3, 1.2, 3];
 assert.equal(globalThis.testPairDescription(sampleValues, data.profiles['mahashi-miku'], copy, 'ko'), '익숙하고 편안한 것을 함께 즐기면서, 상대는 함께할 때 방향을 먼저 제안하는 편이에요.');
 assert.equal(globalThis.testPairDescription(Array(8).fill(0), data.profiles['mahashi-miku'], copy, 'ko'), copy.pairFallback);
 assert(app.innerHTML.includes('제작자의 주관이 섞여있습니다.'));
-assert(app.innerHTML.includes(`result=v3-${choices.join('')}`));
+assert(app.innerHTML.includes(`result=v4-${choices.join('')}`));
 assert.equal((app.innerHTML.match(/한국어 대사/g) || []).length, 4);
 assert.equal((app.innerHTML.match(/class="personality-card-line"/g) || []).length, 4);
 assert.match(app.innerHTML, /class="personality-card-line"[^>]*>.*?<\/p><span aria-hidden="true"><\/span><p class="personality-card-line"[^>]*>.*?<\/p><article class="personality-result"/);
@@ -121,7 +121,8 @@ language = 'ko';
 
 await handlers.click({ target: { closest: () => ({ dataset: { action: 'restart' } }) } });
 assert(app.innerHTML.includes('data-action="start"'));
-assert.equal(JSON.parse(saved.get('bang-pick-personality-anxiety-2')).screen, 'intro');
+assert(!app.innerHTML.includes('testbanner.webp'));
+assert.equal(JSON.parse(saved.get('bang-pick-personality-anxiety-3')).screen, 'intro');
 const click = (action) => handlers.click({ target: { closest: () => ({ dataset: { action } }) } });
 await click('start');
 for (let i = 0; i < data.questions.length; i++) {
@@ -133,7 +134,7 @@ for (let i = 0; i < data.questions.length; i++) {
   const answer = question.ko.length - 1;
   handlers.change({ target: { name: 'answer', value: String(answer) } });
   await click('next');
-  assert.equal(JSON.parse(saved.get('bang-pick-personality-anxiety-2')).answers[i], answer);
+  assert.equal(JSON.parse(saved.get('bang-pick-personality-anxiety-3')).answers[i], answer);
   if (i < data.questions.length - 1) {
     await click('previous');
     assert(app.innerHTML.includes(`value="${answer}" checked`));
@@ -159,7 +160,7 @@ data.anxietyProfiles[testCharacters[1].id] = -3;
 await click('restart');
 await click('start');
 for (let i = 0; i < data.questions.length; i++) {
-  handlers.change({ target: { name: 'answer', value: String(i === 0 || i === 16 ? 2 : data.questions[i][1].ko.length - 1) } });
+  handlers.change({ target: { name: 'answer', value: String(i === 0 || i === 16 ? 3 : data.questions[i][1].ko.length - 1) } });
   await click('next');
 }
 assert(app.innerHTML.includes('class="personality-name">nagasaki-soyo</h2>'));

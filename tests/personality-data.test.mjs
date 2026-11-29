@@ -66,11 +66,11 @@ for (const [negative, threshold] of [[2, 1], [3, 1.5], [4, 1.5], [5, 2], [6, 2]]
 }
 const ordinaryWait = [...neutralAnswers];
 const anxiousWait = [...neutralAnswers];
-ordinaryWait[0] = 1;
-anxiousWait[0] = 2;
+ordinaryWait[0] = 0;
+anxiousWait[0] = 1;
 assert.deepEqual(scoreAnswers(ordinaryWait).totals, scoreAnswers(anxiousWait).totals);
 assert.deepEqual(scoreAnswers(ordinaryWait).counts, scoreAnswers(anxiousWait).counts);
-assert.equal(scoreAnswers(ordinaryWait).anxietyCount, 0);
+assert.equal(scoreAnswers(ordinaryWait).anxietyTotal, 1);
 assert.equal(scoreAnswers(anxiousWait).anxietyTotal, -1);
 assert.equal(scoreAnswers(anxiousWait).anxietyNegative, 1);
 console.log('Personality question scoring and profiles passed.');

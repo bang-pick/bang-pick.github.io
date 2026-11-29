@@ -1,5 +1,5 @@
 import { getLanguage, bandName, characterName, t } from './language.js?v=20261129-4';
-import * as current from './personality-data.js?v=20261130-1';
+import * as current from './personality-data.js?v=20261130-3';
 import { characterLines } from './personality-character-lines.js?v=20261128-3';
 import { bands, characters } from './data.js?v=20261012-1';
 import { fitPosterPreview, savePosterImage } from './poster-export.js?v=20261129-1';
@@ -13,7 +13,7 @@ let screen = 'intro';
 let index = 0;
 let saving = false;
 let copyTimer;
-const storageKey = 'bang-pick-personality-anxiety-2';
+const storageKey = 'bang-pick-personality-anxiety-3';
 const escape = (value) => String(value).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
 
 function validAnswers(value) {
@@ -26,7 +26,7 @@ function saveProgress() {
 
 function restoreProgress() {
   const encoded = new URLSearchParams(window.location.hash.slice(1)).get('result');
-  const encodedAnswers = /^v3-([0-4]+)$/.exec(encoded || '')?.[1] || '';
+  const encodedAnswers = /^v4-([0-4]+)$/.exec(encoded || '')?.[1] || '';
   if (encodedAnswers && validAnswers([...encodedAnswers].map(Number))) {
     answers = [...encodedAnswers].map(Number);
     screen = 'result';
@@ -46,7 +46,7 @@ function restoreProgress() {
 
 function resultUrl() {
   const url = new URL(window.location.href);
-  url.hash = `result=v3-${answers.join('')}`;
+  url.hash = `result=v4-${answers.join('')}`;
   return url.href;
 }
 

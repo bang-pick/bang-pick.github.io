@@ -3,8 +3,7 @@
 .personality-main:has(.personality-result-layout) { max-width: 1400px; }
 .personality-result-layout { display: grid; gap: 16px; }
 .personality-title { margin: 0 0 16px; word-break: keep-all; }
-.personality-intro { color: var(--muted); line-height: 1.7; word-break: keep-all; }
-.personality-intro { max-width: 620px; margin: 0 0 28px; }
+.personality-intro { color: var(--muted); line-height: 1.7; word-break: keep-all; margin: 0 0 28px; }
 .personality-button { min-height: 46px; padding: 12px 20px; border: 1px solid var(--accent); border-radius: 8px; background: var(--accent); color: #fff; font: inherit; font-weight: 700; cursor: pointer; }
 .personality-button.secondary { border-color: var(--line); background: transparent; color: var(--ink); }
 .personality-button:disabled { opacity: .45; cursor: default; }
