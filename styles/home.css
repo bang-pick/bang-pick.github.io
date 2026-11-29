@@ -164,6 +164,7 @@
   z-index: 0;
   width: auto;
   max-width: none;
+  right: -24px;
   height: 110%;
   object-fit: cover;
   object-position: center top;
@@ -265,7 +266,7 @@
   }
 
   .home-options {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-columns: 1fr;
   }
 
   .home-option {
@@ -274,6 +275,7 @@
   }
 
   .home-option-art {
+    right: -20px;
     height: 110%;
   }
 
@@ -283,6 +285,5 @@
 }
 
 @media (max-width: 460px) {
-  .home-options { grid-template-columns: 1fr; }
   .home-option { min-height: 230px; }
 }

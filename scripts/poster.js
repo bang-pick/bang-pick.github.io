@@ -1,6 +1,6 @@
-import { fitPosterPreview, savePosterImage, updatePosterPreview } from './poster-export.js?v=20261125-4';
-import { bands, characters } from './data.js?v=20261012-1';
-import { bandName, characterName, getLanguage, t } from './language.js?v=20261012-1';
+import { fitPosterPreview, savePosterImage, updatePosterPreview } from './poster-export.js?v=20261130-10';
+import { bands, characters } from './data.js?v=20261130-10';
+import { bandName, characterName, getLanguage, t } from './language.js?v=20261130-10';
 
 const asset = (folder, name) => name ? new URL(`../assets/images/${folder}/${name}`, import.meta.url).href : null;
 export const bandById = Object.fromEntries(bands.map((band) => [band.id, band]));

@@ -1,8 +1,8 @@
-import { fitPosterPreview, savePosterImage, updatePosterPreview } from './poster-export.js?v=20261125-4';
-import { bands, characters } from './data.js?v=20261012-1';
-import { bandName, getLanguage, t } from './language.js?v=20261012-1';
-import { renderRankEditor as renderRankRows } from './rank-editor.js?v=20261012-1';
-import { loadSongGroup, songDisplayName as songName } from './song-data.js?v=20261125-10';
+import { fitPosterPreview, savePosterImage, updatePosterPreview } from './poster-export.js?v=20261130-10';
+import { bands, characters } from './data.js?v=20261130-10';
+import { bandName, getLanguage, t } from './language.js?v=20261130-10';
+import { renderRankEditor as renderRankRows } from './rank-editor.js?v=20261130-10';
+import { loadSongGroup, songDisplayName as songName } from './song-data.js?v=20261130-10';
 
 const $ = (selector) => document.querySelector(selector);
 const storageKey = 'bandori-song-pick-v1';

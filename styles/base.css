@@ -81,14 +81,14 @@ button {
   background-clip: text;
   font-family: 'Godo', sans-serif;
   font-weight: 700;
-  font-size: 20px;
+  font-size: 18px;
   letter-spacing: -.055em;
 }
 
 .logo img {
   margin-left: 4px;
   width: auto;
-  height: 28px;
+  height: 24px;
 }
 
 .topbar nav {
@@ -96,6 +96,10 @@ button {
   align-items: center;
   gap: 20px;
   height: 100%;
+}
+
+html[lang="ja"] :is(.intro-description, .personality-title, .personality-intro, .personality-question, .personality-card-line, .personality-pair-description, .personality-axis-labels span, .personality-result-note, .print-poster, .profile-card, body > footer) {
+  word-break: normal;
 }
 
 .nav-link {
@@ -240,14 +244,23 @@ body > footer a:hover {
   .topbar {
     height: 52px;
     padding: 0 18px;
+    gap: 12px;
   }
 
   .topbar nav {
     gap: 8px;
+    min-width: 0;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scrollbar-width: none;
   }
+
+  .topbar nav::-webkit-scrollbar { display: none; }
+  .topbar .logo, .topbar nav > * { flex-shrink: 0; }
 
   .nav-link {
     font-size: 12px;
+    white-space: nowrap;
   }
 
   .language-toggle {

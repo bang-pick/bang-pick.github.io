@@ -1,4 +1,4 @@
-import { t } from './language.js?v=20261012-1';
+import { t } from './language.js?v=20261130-10';
 
 export function renderRankEditor(editor, list, entries, getLabel, onReorder) {
   editor.hidden = entries.length === 0;

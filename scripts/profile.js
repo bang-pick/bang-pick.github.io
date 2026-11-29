@@ -1,8 +1,8 @@
-import { bands } from './data.js?v=20261012-1';
-import { bandName, characterName, getLanguage, t } from './language.js?v=20261012-1';
-import { savePosterImage, fitPosterPreview } from './poster-export.js?v=20261125-4';
-import { bandById, characterById, characterForm, characterImage, couplingName, bandLogo } from './poster.js?v=20261125-1';
-import { loadSongGroup, songDisplayName } from './song-data.js?v=20261125-10';
+import { bands } from './data.js?v=20261130-10';
+import { bandName, characterName, getLanguage, t } from './language.js?v=20261130-10';
+import { savePosterImage, fitPosterPreview } from './poster-export.js?v=20261130-10';
+import { bandById, characterById, characterForm, characterImage, couplingName, bandLogo } from './poster.js?v=20261130-10';
+import { loadSongGroup, songDisplayName } from './song-data.js?v=20261130-10';
 import { initProfileEffects } from './profile-effects.js?v=20261024-1';
 
 function profileSinceYear(saved, currentYear) {
@@ -83,6 +83,7 @@ let renderVersion = 0;
 async function renderCard() {
   const version = ++renderVersion;
   const card = $('#profile-card-template').content.firstElementChild.cloneNode(true);
+  card.querySelector('.profile-card-footer-notes span').textContent = t('poster.footer');
   renderProfileFields(card);
   const band = bandById[state.favoriteBand];
   const picks = readStore(pickStorageKey);

@@ -1,8 +1,8 @@
-import { getLanguage, bandName, characterName, t } from './language.js?v=20261129-4';
-import * as current from './personality-data.js?v=20261130-3';
+import { getLanguage, bandName, characterName, t } from './language.js?v=20261130-10';
+import * as current from './personality-data.js?v=20261130-10';
 import { characterLines } from './personality-character-lines.js?v=20261128-3';
-import { bands, characters } from './data.js?v=20261012-1';
-import { fitPosterPreview, savePosterImage } from './poster-export.js?v=20261129-1';
+import { bands, characters } from './data.js?v=20261130-10';
+import { fitPosterPreview, savePosterImage } from './poster-export.js?v=20261130-10';
 
 const koreanCopy = Object.fromEntries([...document.querySelector('#personality-copy').content.querySelectorAll('[data-copy]')].map((element) => [element.dataset.copy, element.textContent]));
 
@@ -111,7 +111,7 @@ function pairDescription(values, profile, copy, lang) {
   const contrast = [0, 3]
     .filter((axis) => values[axis] * profile[axis] < 0 && Math.abs(values[axis]) >= 0.6 && Math.abs(profile[axis]) >= 1)
     .sort((a, b) => Math.abs(profile[b] - values[b]) - Math.abs(profile[a] - values[a]))[0];
-  if (shared === undefined || contrast === undefined) return copy.pairFallback;
+  if (shared === undefined || contrast === undefined) return '';
   const direction = (value) => value > 0 ? 'Positive' : 'Negative';
   return copy[`pairShared${shared}${direction(values[shared])}`] + (lang === 'ja' ? '' : ' ') + copy[`pairContrast${contrast}${direction(profile[contrast])}`];
 }
@@ -150,7 +150,7 @@ function render() {
     const values = totals.map((total, i) => 3 * total / counts[i]);
     const similarText = similarDescription(values, current.profiles[winner.id], c);
     const pairText = pairDescription(values, current.profiles[compatible.id], c, lang);
-    const pairMarkup = `<div class="personality-result-pair">${characterLine(winner)}<span aria-hidden="true"></span>${characterLine(compatible)}${characterCard(winner, c.similarCharacter, similarityText(winnerMatch.distance), infoIcon)}<span class="personality-result-times" aria-hidden="true">×</span>${characterCard(compatible, c.compatibleCharacter, compatibilityText)}<div class="personality-pair-description"><div><strong>${escape(c.similarDescriptionTitle)}</strong><p>${escape(similarText)}</p></div><div><strong>${escape(c.pairDescriptionTitle)}</strong><p>${escape(pairText)}</p></div></div></div>`;
+    const pairMarkup = `<div class="personality-result-pair">${characterLine(winner)}<span aria-hidden="true"></span>${characterLine(compatible)}${characterCard(winner, c.similarCharacter, similarityText(winnerMatch.distance), infoIcon)}<span class="personality-result-times" aria-hidden="true">×</span>${characterCard(compatible, c.compatibleCharacter, compatibilityText)}<div class="personality-pair-description"><div><strong>${escape(c.similarDescriptionTitle)}</strong><p>${escape(similarText)}</p></div>${pairText ? `<div><strong>${escape(c.pairDescriptionTitle)}</strong><p>${escape(pairText)}</p></div>` : ''}</div></div>`;
     const printMarkup = `<article class="print-poster personality-print"><header class="print-poster-header"><h2><span>${escape(c.printTitlePrefix)}</span><span class="personality-print-title-accent">${escape(c.printTitleHighlight)}</span><span>${escape(c.printTitleSuffix)}</span></h2></header>${pairMarkup}${shapes}<h2 class="personality-print-heading">${escape(c.axes)}</h2><div class="personality-axes personality-print-axes">${axisMarkup}</div><h2 class="personality-print-heading">${escape(c.similar)}</h2><div class="personality-matches">${alternatives}</div><footer class="print-poster-footer"><span>©BanG Dream! Project, Bushiroad All Rights Reserved.</span><span>${escape(t('poster.footer'))}</span></footer></article>`;
     app.innerHTML = `<div class="personality-result-layout"><section class="workspace personality-panel"><h1 class="section-title personality-title">${c.resultTitle}</h1>${pairMarkup}${shapes}<h2 class="section-title personality-section-title">${c.axes}</h2><div class="personality-axes">${axisMarkup}</div><h2 class="section-title personality-section-title">${c.similar}</h2><div class="personality-matches">${alternatives}</div><p class="personality-result-note">${escape(c.resultNote)}</p></section><section class="picked-section personality-output"><div class="section-heading picked-heading"><h2>${escape(c.previewTitle)}</h2></div><div class="picked-panel"><div class="poster-preview-wrap"><div id="poster-preview" aria-label="${escape(c.previewTitle)}">${printMarkup}</div></div><button class="image-button" type="button" data-action="save" ${saving ? 'disabled' : ''}><span>${escape(c.saveImage)}</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></button></div><div class="personality-share"><h2 class="section-title personality-section-title"><label for="personality-share-url">${escape(c.shareLabel)}</label></h2><div class="personality-share-controls"><input id="personality-share-url" type="text" readonly value="${escape(resultUrl())}"><button class="personality-button secondary personality-copy-button" type="button" data-action="copy" aria-label="${escape(c.copyLink)}" title="${escape(c.copyLink)}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><p class="personality-share-status" role="status"></p></div><div class="personality-actions"><button class="personality-button secondary personality-restart-button" type="button" data-action="restart">${c.again}</button></div></section></div>`;
     fitPosterPreview();

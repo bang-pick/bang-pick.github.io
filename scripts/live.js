@@ -1,4 +1,4 @@
-import { getLanguage, t } from './language.js?v=20261012-1';
+import { getLanguage, t } from './language.js?v=20261130-10';
 
 const events = [
   {
