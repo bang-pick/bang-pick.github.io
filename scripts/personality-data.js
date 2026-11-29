@@ -30,7 +30,7 @@ export const questions = [
       "말을 걸고 싶지만, 갑자기 다가가면 이상하게 생각할까 봐 망설인다",
     ],
     ja: [
-      "転校先でバンドに興味のあるクラスメイトを見つけた。まだ話したことはない。",
+      "転校先の学校でバンドに興味のある子を見つけた。まだ話したことはない。",
       "自分から近づき、バンドの話を始める",
       "これから自然と仲良くなるのを待つ",
       "話しかけたいけれど、急に近づくと変に思われないか迷う",
@@ -101,7 +101,7 @@ export const questions = [
       "무엇을 연주할지 먼저 의논한다",
     ],
     ja: [
-      "練習で、自由に音を合わせる時間ができた。",
+      "合奏中に自由に演奏してみる時間ができた。",
       "思いついたリズムやメロディをすぐに試す",
       "何を演奏するか先に相談する",
     ],
@@ -217,7 +217,7 @@ export const questions = [
       "멤버에게 부담을 주기 싫어 일단 혼자 해결한다",
     ],
     ja: [
-      "ライブの準備で任されたことが負担だが、親しいメンバーなら助けてくれそうだ。",
+      "ライブの準備で任されたことが負担だが、親しいメンバーに手伝ってもらえる状況だ。",
       "困っていることを話し、助けを頼む",
       "メンバーに負担をかけたくないので、まず一人で解決する",
     ],
@@ -318,7 +318,7 @@ export const questions = [
       "멤버들에게 어떤 장면부터 찍으면 편할지 물어본다",
     ],
     ja: [
-      "バンドの紹介動画を撮ろうとカメラを回したが、メンバーたちは気恥ずかしそうにしている。",
+      "バンドの紹介動画を撮ろうとカメラの電源を入れたが、メンバーたちは気恥ずかしそうにためらっている。",
       "みんなで挨拶する場面から撮ろうと提案する",
       "どんな場面からなら撮りやすいかメンバーに聞く",
     ],
@@ -375,8 +375,8 @@ export const questions = [
       "멤버들에게는 괜찮은 척하지만 혼자 그 장면을 계속 떠올린다",
     ],
     ja: [
-      "ライブを終えて家に帰った。全体的に楽しかったが、演奏中に間違えた部分が気になっている。",
-      "楽しかった場面を思い出し、間違えた部分は次の練習で確認することにする",
+      "ライブを終えて家に帰った。全体的に楽しかったが、演奏中にうまくできなかった部分が気になっている。",
+      "楽しかった場面を思い出し、うまくできなかった部分は次の練習で確認することにする",
       "気になって仕方のない失敗を親しいメンバーに打ち明ける",
       "メンバーには大丈夫なふりをしながら、一人でその場面を何度も思い返す",
     ],
@@ -403,7 +403,7 @@ export const questions = [
       "내가 연주하며 가장 신났던 부분을 다시 본다",
     ],
     ja: [
-      "みんなでライブ映像を見ていると、客席とステージ上のメンバーが一緒に映った場面があった。もう一度見るなら？",
+      "ライブで撮影した映像を受け取った。",
       "お客さんがどんな瞬間に笑ったり盛り上がったりしたかを見る",
       "自分が演奏していて一番楽しかった部分を見返す",
     ],
@@ -507,38 +507,35 @@ export function compatibilityDistance(values, profile) {
 }
 
 export const profiles = {
-  'toyama-kasumi': [3,3,3,3,2,2,0,2], 'hanazono-tae': [0,3,3,-1,2,1,-2,2], 'ushigome-rimi': [-2,-2,0,-2,-2,0,2,-2], 'yamabuki-saya': [1,-2,-1,-2,0,1,3,-1], 'ichigaya-arisa': [-2,-1,-1,0,-1,-2,1,2],
-  'mitake-ran': [-2,0,1,1,-1,-2,0,2], 'aoba-moca': [-1,2,1,-2,2,-1,2,1], 'uehara-himari': [3,2,1,2,-1,2,2,1], 'udagawa-tomoe': [1,1,0,-1,1,1,2,2], 'hazawa-tsugumi': [1,-2,-1,-1,-1,1,3,-1],
-  'maruyama-aya': [2,0,1,2,-2,2,2,-1], 'hikawa-hina': [3,3,3,2,2,2,-3,3], 'shirasagi-chisato': [0,-2,-1,1,1,-2,2,-1], 'yamato-maya': [-1,-1,0,-2,-1,1,1,0], 'wakamiya-eve': [2,1,1,0,1,2,1,2],
-  'minato-yukina': [-1,-2,0,3,1,-1,0,2], 'hikawa-sayo': [-2,-3,-2,1,-1,-1,2,2], 'imai-lisa': [3,-1,-1,-2,1,1,3,-1], 'udagawa-ako': [2,2,2,1,1,2,-1,2], 'shirokane-rinko': [-2,-2,1,-1,-1,-1,2,-2],
-  'tsurumaki-kokoro': [3,3,3,2,3,3,-2,3], 'seta-kaoru': [2,1,2,2,2,0,0,3], 'kitazawa-hagumi': [3,2,2,0,2,2,0,2], 'matsubara-kanon': [-2,-2,0,-2,-3,-1,3,-2], 'michelle': [0,-2,-1,-2,0,-1,3,-1],
-  'kurata-mashiro': [-3,-2,-2,-2,-3,-2,1,2], 'kirigaya-toko': [3,2,3,2,2,2,0,2], 'hiromachi-nanami': [0,1,0,-2,-2,-2,2,-1], 'futaba-tsukushi': [1,-1,-1,2,-2,1,2,1], 'yashio-rui': [-2,-2,0,1,1,-1,1,2],
-  'layer-wakana-rei': [0,-1,-1,-2,1,-1,2,1], 'lock-asahi-rokka': [1,-1,1,-1,-2,2,1,1], 'masking-sato-masuki': [1,1,0,-1,2,1,1,2], 'pareo-nyubara-reona': [2,1,1,-2,-1,0,1,2], 'chu-tamade-chiyu': [2,1,3,3,0,-1,-2,3],
-  'takamatsu-tomori': [-3,-2,1,-2,-3,-1,2,-2], 'chihaya-anon': [3,2,2,3,-1,1,1,2], 'kaname-rana': [2,3,3,-2,2,-1,-3,3], 'nagasaki-soyo': [0,-2,-1,-1,-1,-3,3,-2], 'shiina-taki': [-2,0,-1,0,-1,-3,1,2],
-  'misumi-uika': [2,0,0,-1,-1,-2,3,-1], 'wakaba-mutsumi': [-3,-2,-1,-2,-2,-3,2,2], 'yahata-umiri': [-1,-1,0,-2,1,-2,3,-1], 'yutenji-nyamu': [3,0,2,2,1,-2,2,2], 'togawa-sakiko': [0,-2,1,3,-2,-3,0,-1],
-  'nakamachi-arale': [1,2,3,2,-1,-1,0,3], 'miyanaga-nonoka': [3,3,1,0,1,1,1,2], 'minetsuki-ritsu': [0,-1,1,-1,-2,-2,2,-1], 'fuji-miyako': [-2,-2,1,-1,-1,-1,0,1], 'sengoku-yuno': [-1,2,2,1,1,1,-1,2],
-  'shiomi-hotaru': [-1,1,0,-1,-2,-3,3,-2], 'izawa-natsume': [1,-1,0,2,1,0,2,3], 'kotohira-nagi': [-1,-1,-2,-1,-2,-1,1,1], 'hamasaki-mahoro': [2,-2,1,1,0,1,1,0], 'izumi-houka': [2,2,2,2,-2,-3,2,0], 'sawami-kanata': [3,3,3,3,0,-2,2,2],
-  'suga-raika': [3,2,2,3,1,2,0,2], 'mahashi-miku': [1,-2,-2,1,0,-2,1,1], 'yakura-yomogi': [-3,-2,-2,-2,-3,-3,3,-3], 'umezato-chieri': [2,2,1,2,3,1,0,2], 'shinomiya-shizuku': [-1,-2,1,-2,0,-2,1,0],
+  'toyama-kasumi': [3,3,3,3,2,2,0,2], 'hanazono-tae': [0,3,3,-1,2,1,-2,2], 'ushigome-rimi': [-2,-2,0,-2,-2,0,2,-2], 'yamabuki-saya': [1,-2,-1,-2,0,-1,3,-1], 'ichigaya-arisa': [-2,-1,-1,0,-1,-2,1,2],
+  'mitake-ran': [-2,0,-1,1,-1,-2,0,2], 'aoba-moca': [-1,2,1,-2,2,-1,2,1], 'uehara-himari': [3,2,1,2,-1,2,2,1], 'udagawa-tomoe': [1,1,0,-1,1,1,2,2], 'hazawa-tsugumi': [1,-2,-1,0,1,1,3,-1],
+  'maruyama-aya': [2,0,1,2,-2,2,2,-1], 'hikawa-hina': [3,3,3,2,2,2,-3,3], 'shirasagi-chisato': [0,-2,-1,1,1,-2,2,-1], 'yamato-maya': [-1,-1,0,-2,-1,0,1,0], 'wakamiya-eve': [2,1,1,0,1,2,1,2],
+  'minato-yukina': [-1,-2,0,3,1,-1,0,2], 'hikawa-sayo': [-2,-3,-2,1,-1,-1,2,0], 'imai-lisa': [3,-1,-1,-2,1,0,3,-1], 'udagawa-ako': [2,2,2,1,1,2,-1,2], 'shirokane-rinko': [-2,-2,1,-1,-1,-1,2,-2],
+  'tsurumaki-kokoro': [3,3,3,2,3,0,-1,3], 'seta-kaoru': [2,1,2,2,2,0,0,1], 'kitazawa-hagumi': [3,2,2,0,1,2,0,2], 'matsubara-kanon': [-2,-2,0,-2,-2,-1,3,-2], 'michelle': [0,-2,-1,-2,0,-1,3,-1],
+  'kurata-mashiro': [-3,-2,-2,-2,-3,-2,1,0], 'kirigaya-toko': [3,2,3,2,2,2,0,2], 'hiromachi-nanami': [0,1,0,-2,-2,-2,2,-1], 'futaba-tsukushi': [1,-1,-1,2,-2,1,2,1], 'yashio-rui': [-2,-2,0,1,1,-1,0,2],
+  'layer-wakana-rei': [0,-1,-1,-2,1,-1,2,1], 'lock-asahi-rokka': [1,-1,1,-1,-2,2,1,1], 'masking-sato-masuki': [1,1,0,-1,2,1,1,2], 'pareo-nyubara-reona': [2,1,1,-2,-1,0,2,2], 'chu-tamade-chiyu': [2,-1,3,3,0,-1,-2,3],
+  'takamatsu-tomori': [-3,-2,1,-2,-3,0,2,-2], 'chihaya-anon': [3,2,2,3,1,-1,2,2], 'kaname-rana': [2,3,3,-2,2,-1,-3,3], 'nagasaki-soyo': [0,-2,-1,-1,-1,-3,3,1], 'shiina-taki': [-2,-1,-1,0,-2,-3,1,2],
+  'misumi-uika': [1,0,0,-1,-1,-2,2,-1], 'wakaba-mutsumi': [-3,-2,-1,-2,-2,-3,2,-1], 'yahata-umiri': [-1,-1,0,-2,1,-2,2,-1], 'yutenji-nyamu': [3,0,2,2,1,-2,2,2], 'togawa-sakiko': [1,-2,1,3,-2,-3,0,-1],
+  'nakamachi-arale': [1,2,3,2,-1,-1,0,3], 'miyanaga-nonoka': [3,3,1,0,1,1,1,2], 'minetsuki-ritsu': [0,-2,1,-1,-2,-2,2,-1], 'fuji-miyako': [-2,-2,1,-1,-2,-1,0,1], 'sengoku-yuno': [-1,-1,2,1,1,-2,-1,-1],
+  'shiomi-hotaru': [-1,-1,0,-1,-2,-3,3,-2], 'izawa-natsume': [1,-1,0,2,1,0,2,3], 'kotohira-nagi': [-1,-1,-2,-1,-2,-2,1,1], 'hamasaki-mahoro': [2,-2,-1,1,0,1,1,0], 'izumi-houka': [2,-1,2,2,0,-3,2,0], 'sawami-kanata': [3,3,3,3,0,-2,2,2],
+  'suga-raika': [3,2,2,3,1,2,0,2], 'mahashi-miku': [1,-2,-2,1,0,-2,1,1], 'yakura-yomogi': [-3,-2,-2,-2,-3,1,3,-1], 'umezato-chieri': [2,2,1,2,3,1,0,2], 'shinomiya-shizuku': [-1,-2,1,-2,0,-2,1,0],
 };
 
-// 보조 판정용 초안: -3은 사람들 앞에서 불안이 큼, +3은 비교적 편안함.
-// 기존 여덟 축의 유사도와 별도로 사용하며, 캐릭터별로 직접 수정할 수 있다.
 export const anxietyProfiles = {
   'toyama-kasumi': 3, 'hanazono-tae': 2, 'ushigome-rimi': -1, 'yamabuki-saya': 1, 'ichigaya-arisa': -1,
   'mitake-ran': 0, 'aoba-moca': 2, 'uehara-himari': 2, 'udagawa-tomoe': 2, 'hazawa-tsugumi': 0,
-  'maruyama-aya': 0, 'hikawa-hina': 3, 'shirasagi-chisato': 1, 'yamato-maya': -1, 'wakamiya-eve': 2,
+  'maruyama-aya': -2, 'hikawa-hina': 3, 'shirasagi-chisato': 1, 'yamato-maya': -1, 'wakamiya-eve': 2,
   'minato-yukina': 2, 'hikawa-sayo': 0, 'imai-lisa': 2, 'udagawa-ako': 2, 'shirokane-rinko': -1,
-  'tsurumaki-kokoro': 3, 'seta-kaoru': 3, 'kitazawa-hagumi': 3, 'matsubara-kanon': -2, 'michelle': 0,
-  'kurata-mashiro': -3, 'kirigaya-toko': 2, 'hiromachi-nanami': 1, 'futaba-tsukushi': 0, 'yashio-rui': 1,
-  'layer-wakana-rei': 1, 'lock-asahi-rokka': -1, 'masking-sato-masuki': 2, 'pareo-nyubara-reona': 0, 'chu-tamade-chiyu': 2,
-  'takamatsu-tomori': -2, 'chihaya-anon': 2, 'kaname-rana': 2, 'nagasaki-soyo': 1, 'shiina-taki': -1,
-  'misumi-uika': -1, 'wakaba-mutsumi': -2, 'yahata-umiri': -1, 'yutenji-nyamu': 2, 'togawa-sakiko': 1,
-  'nakamachi-arale': 2, 'miyanaga-nonoka': 3, 'minetsuki-ritsu': -1, 'fuji-miyako': -2, 'sengoku-yuno': 1,
-  'shiomi-hotaru': -2, 'izawa-natsume': 2, 'kotohira-nagi': -1, 'hamasaki-mahoro': 2, 'izumi-houka': 1, 'sawami-kanata': 3,
+  'tsurumaki-kokoro': 3, 'seta-kaoru': 2, 'kitazawa-hagumi': 3, 'matsubara-kanon': -2, 'michelle': 0,
+  'kurata-mashiro': -3, 'kirigaya-toko': 2, 'hiromachi-nanami': -1, 'futaba-tsukushi': 0, 'yashio-rui': 1,
+  'layer-wakana-rei': 1, 'lock-asahi-rokka': -1, 'masking-sato-masuki': 2, 'pareo-nyubara-reona': 0, 'chu-tamade-chiyu': 1,
+  'takamatsu-tomori': -2, 'chihaya-anon': 1, 'kaname-rana': 2, 'nagasaki-soyo': -1, 'shiina-taki': -1,
+  'misumi-uika': -2, 'wakaba-mutsumi': -2, 'yahata-umiri': -1, 'yutenji-nyamu': 2, 'togawa-sakiko': -1,
+  'nakamachi-arale': 0, 'miyanaga-nonoka': 3, 'minetsuki-ritsu': -1, 'fuji-miyako': -2, 'sengoku-yuno': -1,
+  'shiomi-hotaru': -2, 'izawa-natsume': 2, 'kotohira-nagi': -2, 'hamasaki-mahoro': 2, 'izumi-houka': 1, 'sawami-kanata': 3,
   'suga-raika': 2, 'mahashi-miku': 0, 'yakura-yomogi': -3, 'umezato-chieri': 3, 'shinomiya-shizuku': 0,
 };
 
-// 불안 선택 횟수에 따라 가까운 후보의 범위를 넓혀 보조적으로 비교한다.
 export function selectClosest(matches, anxietyTotal, anxietyCount, anxietyNegative) {
   if (anxietyCount < 2 || anxietyNegative < 2) return matches[0];
   const threshold = anxietyNegative === 2 ? 1 : anxietyNegative <= 4 ? 1.5 : 2;

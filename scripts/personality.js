@@ -1,5 +1,5 @@
 import { getLanguage, bandName, characterName, t } from './language.js?v=20261129-4';
-import * as current from './personality-data.js?v=20261129-2';
+import * as current from './personality-data.js?v=20261130-1';
 import { characterLines } from './personality-character-lines.js?v=20261128-3';
 import { bands, characters } from './data.js?v=20261012-1';
 import { fitPosterPreview, savePosterImage } from './poster-export.js?v=20261129-1';
