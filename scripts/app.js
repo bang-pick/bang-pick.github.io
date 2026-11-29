@@ -14,7 +14,7 @@ import {
   pickedEntries,
   renderPosterPreview,
   saveFavoritesImage,
-} from './poster.js?v=20261125-1';
+} from './poster.js?v=20261129-4';
 
 const bestNineLimit = 9;
 const storageKey = 'bandori-pick-v1';

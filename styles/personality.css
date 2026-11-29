@@ -20,7 +20,7 @@
 .personality-result-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto; grid-auto-rows: minmax(80px, 1fr); gap: 16px; width: min(100%, 560px); margin: 24px auto 0; }
 .personality-result { position: relative; min-width: 0; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
 .personality-result-portrait { position: absolute; inset: 0; overflow: hidden; background: var(--character-color, #eeede8); }
-.personality-portrait { position: absolute; top: -4%; left: 50%; width: 120%; height: 120%; object-fit: cover; object-position: center top; transform: translateX(-50%); }
+.personality-portrait { position: absolute; top: -4%; left: 50%; width: 110%; height: 110%; object-fit: cover; object-position: center top; transform: translateX(-50%); }
 .personality-result-score { position: absolute; top: 10px; left: 10px; padding: 5px 8px; border-radius: 6px; background: #10131bcc; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.3; }
 .personality-result-info { position: absolute; inset: auto 0 0; padding: 30px 14px 14px; background: linear-gradient(transparent, #10131bdf); color: #fff; }
 .personality-result-caption { margin: 0 0 4px; color: #fff; font-size: 12px; font-weight: 600; }

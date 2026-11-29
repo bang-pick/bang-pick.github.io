@@ -1,6 +1,6 @@
 import { fitPosterPreview, savePosterImage, updatePosterPreview } from './poster-export.js?v=20261125-4';
 import { bands, characters } from './data.js?v=20261012-1';
-import { bandName, characterName, getLanguage, otherCharacterName, t } from './language.js?v=20261012-1';
+import { bandName, characterName, getLanguage, t } from './language.js?v=20261012-1';
 
 const asset = (folder, name) => name ? new URL(`../assets/images/${folder}/${name}`, import.meta.url).href : null;
 export const bandById = Object.fromEntries(bands.map((band) => [band.id, band]));
@@ -91,33 +91,20 @@ function createPoster(outputScope, nickname, picks) {
     if (rank) {
       const badge = document.createElement('span');
       badge.className = 'print-poster-rank';
-      badge.textContent = t('poster.rank', { rank });
+      badge.textContent = String(rank);
       portrait.append(badge);
     }
     const info = document.createElement('footer');
     info.className = 'print-poster-info';
-    if (outputScope === 'all' || outputScope === 'couples') {
-      const bandLine = document.createElement('div');
-      bandLine.className = 'print-poster-band';
-      const logo = band && bandLogo(band);
-      if (logo) {
-        const image = document.createElement('img');
-        image.src = logo;
-        image.alt = '';
-        bandLine.append(image);
-      } else if (band) {
-        bandLine.textContent = bandName(band);
-      }
-      info.append(bandLine);
-    }
     const name = document.createElement('span');
     name.className = 'print-poster-name';
     name.textContent = character ? characterName(character) : '';
     const details = document.createElement('span');
     details.className = 'print-poster-sub';
-    details.textContent = character ? [otherCharacterName(character), character.part].filter(Boolean).join(' · ') : '';
+    details.textContent = character ? [band ? bandName(band) : '', character.part].filter(Boolean).join(' · ') : '';
     info.append(name, details);
-    card.append(portrait, info);
+    if (character) portrait.append(info);
+    card.append(portrait);
     return card;
   };
 

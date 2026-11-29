@@ -195,14 +195,6 @@
   flex: 0 0 auto;
 }
 
-.print-poster-header h2 img {
-  display: block;
-  flex: 0 0 auto;
-  height: 48px;
-  object-fit: contain;
-  margin-left: 12px;
-}
-
 .print-poster-owner {
   color: var(--accent);
 }
@@ -351,15 +343,14 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-width: 42px;
-  height: 32px;
-  padding: 0 10px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.2);
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, 0.35);
   backdrop-filter: blur(10px);
   color: #fff;
   font-size: 16px;
-  font-weight: 500;
+  font-weight: 700;
   line-height: 1;
   white-space: nowrap;
 }
@@ -452,6 +443,39 @@
 .print-poster-lower-grid .print-poster-sub {
   font-size: 11px;
 }
+
+/* Character posters share the portrait and caption treatment of the result cards. */
+.character-poster .print-poster-portrait {
+  background: linear-gradient(135deg, rgba(255, 255, 255, .3), transparent 55%, rgba(0, 0, 0, .16)), var(--character-color);
+}
+
+.character-poster .print-poster-portrait > img {
+  position: absolute;
+  top: -4%;
+  left: 50%;
+  width: 120%;
+  height: 120%;
+  transform: translateX(-50%);
+}
+
+.character-poster .print-poster-rank { z-index: 2; }
+
+.character-poster .print-poster-info,
+.character-poster .print-poster-card:not(.print-poster-card-band) .print-poster-info {
+  position: absolute;
+  z-index: 1;
+  inset: auto 0 0;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 36px 14px 14px;
+  background: linear-gradient(transparent, #10131bdf);
+  color: #fff;
+  text-align: left;
+}
+
+.character-poster .print-poster-sub { color: #fff; }
+.character-poster .print-poster-lower-grid .print-poster-info { padding: 30px 10px 10px; }
+.character-poster .print-poster-lower-grid .print-poster-name { font-size: 16px; }
 
 .print-poster-footer {
   display: flex;

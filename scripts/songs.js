@@ -127,7 +127,6 @@ function renderRanks() {
 
 function createSongCard(song, band, rank, artistName = (name) => name, bandMode = false) {
   const card = document.querySelector('#song-card-template').content.firstElementChild.cloneNode(true);
-  const bandLine = card.querySelector('.song-poster-band');
   const original = card.querySelector('.song-poster-original');
   const cover = card.querySelector('.song-poster-cover');
   card.style.setProperty('--character-color', band?.color || '#e8e8e5');
@@ -145,7 +144,7 @@ function createSongCard(song, band, rank, artistName = (name) => name, bandMode 
   if (rank) {
     const badge = document.createElement('span');
     badge.className = 'print-poster-rank';
-    badge.textContent = t('poster.rank', { rank });
+    badge.textContent = String(rank);
     cover.append(badge);
   }
 
@@ -155,7 +154,7 @@ function createSongCard(song, band, rank, artistName = (name) => name, bandMode 
     const nameLine = card.querySelector('.song-poster-name');
     nameLine.textContent = name;
     nameLine.title = name;
-    original.textContent = secondary || name;
+    original.textContent = secondary && secondary !== name ? secondary : '';
     original.title = original.textContent;
     card.querySelector('.song-poster-artist').textContent = artistName(song.band === band?.name ? bandName(band) : song.band);
   } else {
@@ -165,20 +164,6 @@ function createSongCard(song, band, rank, artistName = (name) => name, bandMode 
     original.remove();
   }
 
-  if (bandMode) {
-    bandLine.className = 'print-poster-featured-logo';
-    card.prepend(bandLine);
-  }
-  if (band?.logo) {
-    const logo = document.createElement('img');
-    logo.src = `./assets/images/bands_big/${band.logo}`;
-    logo.alt = bandName(band);
-    logo.dataset.fallbackText = bandName(band);
-    logo.addEventListener('error', () => { bandLine.textContent = bandName(band); }, { once: true });
-    bandLine.append(logo);
-  } else if (band) {
-    bandLine.textContent = song && song.band !== band.name ? artistName(song.band) : bandName(band);
-  }
   return card;
 }
 
