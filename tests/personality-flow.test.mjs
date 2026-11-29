@@ -16,7 +16,7 @@ const field = { focus() {}, select() { this.selected = true; } };
 const app = { innerHTML: '', addEventListener: (name, fn) => { handlers[name] = fn; }, querySelector: (selector) => selector === '.personality-share-status' ? status : selector === '#personality-share-url' ? field : { disabled: false, focus() {} } };
 const saved = new Map();
 const choices = data.questions.map(([, text]) => text.ko.length - 1);
-const hash = `#result=${choices.join('')}`;
+const hash = `#result=v3-${choices.join('')}`;
 globalThis.document = {
   querySelector: (selector) => selector === '#personality-app' ? app : { content: { querySelectorAll: () => labels } },
   addEventListener: (name, fn) => { documentHandlers[name] = fn; }, fonts: { ready: Promise.resolve() },
@@ -34,7 +34,7 @@ globalThis.personalityTestImports = {
   characters: ['chihaya-anon', 'nagasaki-soyo', 'takamatsu-tomori', 'shiina-taki', 'kaname-rana', 'toyama-kasumi'].map((id, index) => ({ id, band: index < 4 ? 'test' : index === 4 ? 'test2' : 'test3', name: id, japanese: id, image: 'test.png', color: '#000', part: 'Gt.' })),
   fitPosterPreview() {}, savePosterImage() {},
 };
-const source = (await file('scripts/personality.js')).replace(/^import .*;\s*$/gm, '').replace(/^/, 'const { getLanguage, bandName, characterName, t, current, characterLines, bands, characters, fitPosterPreview, savePosterImage } = globalThis.personalityTestImports;\n');
+const source = (await file('scripts/personality.js')).replace(/^import .*;\s*$/gm, '').replace(/^/, 'const { getLanguage, bandName, characterName, t, current, characterLines, bands, characters, fitPosterPreview, savePosterImage } = globalThis.personalityTestImports;\n') + '\nglobalThis.testPairDescription = pairDescription; globalThis.testSimilarDescription = similarDescription;';
 await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 assert.equal((app.innerHTML.match(/class="personality-axis"/g) || []).length, axesCount());
 assert(!app.innerHTML.includes('personality-axis-character'));
@@ -77,9 +77,20 @@ assert(!app.innerHTML.includes('personality-band-match'));
 assert(!app.innerHTML.includes('personality-band-result'));
 assert.equal((app.innerHTML.match(/class="personality-result-caption"/g) || []).length, 4);
 assert(app.innerHTML.includes('나와 어울리는 방캐'));
+assert.equal((app.innerHTML.match(/class="personality-pair-description"/g) || []).length, 2);
+assert(app.innerHTML.includes('서로의 비슷한 점과 다른 점이 함께 어우러지는 조합이에요.'));
+const copy = Object.fromEntries(labels.map(({ dataset, textContent }) => [dataset.copy, textContent]));
+assert.equal(globalThis.testSimilarDescription([-3, -2, 0, 0, 0, 0, 0, 0], data.profiles['kurata-mashiro'], copy), copy.similar0Negative);
+assert.equal(globalThis.testSimilarDescription(Array(8).fill(0), data.profiles['kurata-mashiro'], copy), copy.similarFallback);
+const sampleValues = [-0.75, -1.2, -2.25, -1.5, -1.8, -3, 1.2, 3];
+assert.equal(globalThis.testPairDescription(sampleValues, data.profiles['mahashi-miku'], copy, 'ko'), '익숙하고 편안한 것을 함께 즐기면서, 상대는 함께할 때 방향을 먼저 제안하는 편이에요.');
+assert.equal(globalThis.testPairDescription(Array(8).fill(0), data.profiles['mahashi-miku'], copy, 'ko'), copy.pairFallback);
 assert(app.innerHTML.includes('제작자의 주관이 섞여있습니다.'));
-assert(app.innerHTML.includes(`result=${choices.join('')}`));
-assert.equal((app.innerHTML.match(/한국어 대사/g) || []).length, 2);
+assert(app.innerHTML.includes(`result=v3-${choices.join('')}`));
+assert.equal((app.innerHTML.match(/한국어 대사/g) || []).length, 4);
+assert.equal((app.innerHTML.match(/class="personality-card-line"/g) || []).length, 4);
+assert.match(app.innerHTML, /class="personality-card-line"[^>]*>.*?<\/p><span aria-hidden="true"><\/span><p class="personality-card-line"[^>]*>.*?<\/p><article class="personality-result"/);
+assert(!app.innerHTML.includes('personality-character-line'));
 const icon = { innerHTML: '' };
 const button = { dataset: { action: 'copy' }, querySelector: () => icon, setAttribute: (name, value) => { button[name] = value; } };
 let copiedUrl;
@@ -96,8 +107,11 @@ assert.equal(field.selected, true);
 assert.equal(status.textContent, '주소 선택 완료');
 language = 'ja';
 documentHandlers['app-language-change']();
-assert.equal((app.innerHTML.match(/日本語のセリフ/g) || []).length, 2);
+assert.equal((app.innerHTML.match(/日本語のセリフ/g) || []).length, 4);
 assert(app.innerHTML.includes('あなたと相性のいいキャラクター'));
+assert.equal((app.innerHTML.match(/似ているところ<\/strong>/g) || []).length, 2);
+assert.equal((app.innerHTML.match(/相性のいいところ<\/strong>/g) || []).length, 2);
+assert(app.innerHTML.includes('似ているところも違うところも持ち合わせた組み合わせです。'));
 assert(app.innerHTML.includes('類似度 '));
 assert(app.innerHTML.includes('相性度 '));
 assert(app.innerHTML.includes('制作者の主観が含まれています。'));
@@ -107,7 +121,7 @@ language = 'ko';
 
 await handlers.click({ target: { closest: () => ({ dataset: { action: 'restart' } }) } });
 assert(app.innerHTML.includes('data-action="start"'));
-assert.equal(JSON.parse(saved.get('bang-pick-personality-20261128-32')).screen, 'intro');
+assert.equal(JSON.parse(saved.get('bang-pick-personality-anxiety-2')).screen, 'intro');
 const click = (action) => handlers.click({ target: { closest: () => ({ dataset: { action } }) } });
 await click('start');
 for (let i = 0; i < data.questions.length; i++) {
@@ -119,7 +133,7 @@ for (let i = 0; i < data.questions.length; i++) {
   const answer = question.ko.length - 1;
   handlers.change({ target: { name: 'answer', value: String(answer) } });
   await click('next');
-  assert.equal(JSON.parse(saved.get('bang-pick-personality-20261128-32')).answers[i], answer);
+  assert.equal(JSON.parse(saved.get('bang-pick-personality-anxiety-2')).answers[i], answer);
   if (i < data.questions.length - 1) {
     await click('previous');
     assert(app.innerHTML.includes(`value="${answer}" checked`));
@@ -134,6 +148,26 @@ for (let i = 0; i < data.questions.length; i++) {
 }
 assert(app.innerHTML.includes('class="personality-axis-score">+3</span>'));
 assert.match(app.innerHTML, /class="personality-axis-score">\+3<\/span>.*?style="left:100%".*?천천히 가까워짐<\/span><span>먼저 다가감/);
+
+// A nearby candidate may be selected despite a lower displayed similarity.
+const testCharacters = globalThis.personalityTestImports.characters;
+for (const { id } of testCharacters) data.profiles[id] = Array(8).fill(3);
+data.profiles[testCharacters[0].id] = [-1.5, 0, 0, 0, 0, 0, 0, 0];
+data.profiles[testCharacters[1].id] = [-1.5, .8, 0, 0, 0, 0, 0, 0];
+data.anxietyProfiles[testCharacters[0].id] = 3;
+data.anxietyProfiles[testCharacters[1].id] = -3;
+await click('restart');
+await click('start');
+for (let i = 0; i < data.questions.length; i++) {
+  handlers.change({ target: { name: 'answer', value: String(i === 0 || i === 16 ? 2 : data.questions[i][1].ko.length - 1) } });
+  await click('next');
+}
+assert(app.innerHTML.includes('class="personality-name">nagasaki-soyo</h2>'));
+assert.equal((app.innerHTML.match(/class="personality-score-info"/g) || []).length, 2);
+let alertText;
+globalThis.window.alert = (text) => { alertText = text; };
+await click('similarity-info');
+assert.equal(alertText, '사람들 앞에서 망설이는 정도를 함께 고려했어요.');
 console.log('Personality result-link, restart and combined-choice progress passed.');
 
 function axesCount() { return 8 * 2; }

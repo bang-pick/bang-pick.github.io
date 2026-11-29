@@ -1,4 +1,4 @@
-.personality-main { max-width: 960px; min-height: 75vh; }
+.personality-main { --personality-card-bg: #fff; max-width: 960px; min-height: 75vh; }
 .personality-panel { min-width: 0; padding: 28px; }
 .personality-main:has(.personality-result-layout) { max-width: 1400px; }
 .personality-result-layout { display: grid; gap: 16px; }
@@ -17,21 +17,24 @@
 .personality-option:has(input:checked) { border-color: var(--accent); background: var(--accent-light); }
 .personality-option input { accent-color: var(--accent); }
 .personality-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 28px; }
-.personality-result-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); grid-template-rows: auto; grid-auto-rows: minmax(80px, 1fr); gap: 16px; width: min(100%, 560px); margin: 24px auto 0; }
+.personality-result-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: 16px; width: min(100%, 560px); margin: 24px auto 0; }
 .personality-result { position: relative; min-width: 0; aspect-ratio: 1; overflow: hidden; border: 1px solid var(--line); border-radius: 12px; }
 .personality-result-portrait { position: absolute; inset: 0; overflow: hidden; background: var(--character-color, #eeede8); }
 .personality-portrait { position: absolute; top: -4%; left: 50%; width: 110%; height: 110%; object-fit: cover; object-position: center top; transform: translateX(-50%); }
 .personality-result-score { position: absolute; top: 10px; left: 10px; padding: 5px 8px; border-radius: 6px; background: #10131bcc; color: #fff; font-size: 12px; font-weight: 700; line-height: 1.3; }
+.personality-score-info { position: absolute; top: 44px; left: 10px; width: 26px; height: 26px; padding: 0; border: 0; border-radius: 50%; appearance: none; background: #10131bcc; color: #fff; cursor: pointer; }
+.personality-score-info svg { position: absolute; top: 50%; left: 50%; display: block; width: 16px; height: 16px; transform: translate(-50%, -50%); }
+.personality-score-info:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
 .personality-result-info { position: absolute; inset: auto 0 0; padding: 30px 14px 14px; background: linear-gradient(transparent, #10131bdf); color: #fff; }
+.personality-card-line { align-self: end; justify-self: center; width: 90%; margin: 0 0 -8px; color: var(--ink); font-family: 'GeuriunNoltoSeogiTaenggu', 'Pretendard JP Variable', sans-serif; font-size: clamp(13px, 1.7vw, 19px); font-weight: 400; line-height: 1.25; text-align: center; word-break: keep-all; overflow-wrap: anywhere; }
 .personality-result-caption { margin: 0 0 4px; color: #fff; font-size: 12px; font-weight: 600; }
 .personality-name { margin: 0 0 4px; font-family: var(--display-font); font-size: clamp(16px, 3vw, 20px); overflow-wrap: anywhere; }
 .personality-sub { margin: 0; color: #fff; font-size: 12px; }
 .personality-result-times { align-self: center; color: var(--muted); font-size: 28px; font-weight: 400; }
-.personality-character-line { display: flex; align-items: center; gap: 12px; grid-column: 1 / -1; margin: 0; padding: 10px 20px; border: 1px solid var(--line); border-radius: 12px; background: #fff; color: #22231f; line-height: 1.6; word-break: keep-all; overflow-wrap: anywhere; }
-.personality-quote-mark { flex: none; color: var(--accent); font-family: Georgia, serif; font-size: 38px; font-weight: 700; line-height: 1; }
-.personality-character-line div { flex: 1; min-width: 0; }
-.personality-character-line p { margin: 0; font-size: 14px; font-weight: 600; }
-.personality-character-line cite { display: block; margin-top: 4px; color: #777; font-size: 12px; font-style: normal; text-align: right; }
+.personality-pair-description { grid-column: 1 / -1; padding: 12px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--personality-card-bg); word-break: keep-all; overflow-wrap: anywhere; }
+.personality-pair-description strong { display: block; color: var(--accent); font-size: 12px; line-height: 1.3; }
+.personality-pair-description p { margin: 4px 0 0; color: var(--ink); font-size: 14px; line-height: 1.5; }
+.personality-pair-description > div + div { margin-top: 12px; }
 .personality-shapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px; width: min(100%, 380px); margin: 24px auto 0; }
 .personality-shape { min-width: 0; color: var(--muted); font-size: 13px; font-weight: 700; text-align: center; }
 .personality-shape-chart { display: block; width: 100%; margin-top: 8px; }
@@ -54,7 +57,7 @@
 .personality-axis-track { position: relative; height: 7px; margin: 16px 0; border-radius: 5px; background: var(--line); }
 .personality-axis-user { position: absolute; top: 50%; width: 12px; height: 12px; border: 3px solid var(--accent); border-radius: 50%; background: var(--paper); transform: translate(-50%, -50%); }
 .personality-matches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.personality-match { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: #fff;}
+.personality-match { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--personality-card-bg);}
 .personality-match img { width: 56px; height: 56px; object-fit: cover; object-position: top; border-radius: 4px; background: var(--character-color, var(--paper)); }
 .personality-match span { display: block; color: var(--muted); font-size: 12px; }
 .personality-match .personality-match-score { color: var(--accent); font-weight: 700; }
@@ -70,12 +73,11 @@
 .personality-share-status:empty { display: none; }
 
 /* 미리보기와 저장 이미지에 공통으로 적용할 고정 크기 레이아웃 */
-.print-poster.personality-print { width: 960px; }
+.print-poster.personality-print { --personality-card-bg: #fff; width: 960px; }
 .personality-print .personality-result-pair { width: 620px; gap: 24px; margin: 32px auto 0; }
 .personality-print .personality-shapes { width: 320px; }
 .personality-print .personality-result-times { font-size: 32px; }
-.personality-print .personality-character-line p { font-size: 16px; }
-.personality-print .personality-character-line cite { font-size: 13px; }
+.personality-print .personality-card-line { font-size: 19px; }
 .personality-print .personality-result-info { padding: 30px 14px 14px; }
 .personality-print .personality-name { font-size: 20px; }
 .personality-print .personality-result-caption { font-size: 12px; }
@@ -93,14 +95,24 @@
   .personality-result-layout { grid-template-areas: "result picked"; grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
   .personality-result-layout > .personality-panel { grid-area: result; }
 }
+@media (prefers-color-scheme: dark) {
+  .personality-main { --personality-card-bg: #302f38; }
+}
 @media (max-width: 760px) {
   .personality-panel { padding: 24px 20px; }
   .personality-panel > .personality-axes { grid-template-columns: 1fr; }
   .personality-panel > .personality-axes .personality-axis:nth-last-child(2):nth-child(odd) { border-bottom: 1px solid var(--line); }
   .personality-result-pair { gap: 8px; }
-  .personality-character-line { padding: 10px 14px; }
+  .personality-card-line { margin-bottom: 0; }
   .personality-result-times { font-size: 22px; }
   .personality-result-info { padding: 24px 10px 10px; }
   .personality-sub { font-size: 10px; }
   .personality-matches { grid-template-columns: 1fr; }
 }
+@font-face {
+  font-family: 'GeuriunNoltoSeogiTaenggu';
+  src: url('https://cdn.jsdelivr.net/gh/Project-Noonnu/2607161330@griun-noltotaenggu-rg/griun-noltotaenggu-rg/Griun_NoltoTAENGGU-Rg.woff2') format('woff2');
+  font-weight: 400;
+  font-display: swap;
+}
+

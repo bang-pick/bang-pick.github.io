@@ -9,7 +9,7 @@
     <title>성향 테스트 | 방픽!</title>
     <link rel="stylesheet" href="./styles/base.css?v=20261128-1" />
     <link rel="stylesheet" href="./styles/poster.css?v=20261129-1" />
-    <link rel="stylesheet" href="./styles/personality.css?v=20261128-43" />
+    <link rel="stylesheet" href="./styles/personality.css?v=20261129-8" />
     <link rel="icon" href="./assets/favicon.ico" />
     <meta property="og:type" content="website" />
     <meta property="og:title" content="성향 테스트 | 방픽!" />
@@ -18,7 +18,7 @@
     <meta property="og:url" content="https://bang-pick.github.io/personality/" />
     <meta property="og:site_name" content="방픽!" />
     <script src="./scripts/layout.js?v=20261128-2" type="module"></script>
-    <script src="./scripts/personality.js?v=20261129-1" type="module"></script>
+    <script src="./scripts/personality.js?v=20261129-9" type="module"></script>
   </head>
   <body data-page="personality" id="top">
     <header class="topbar" data-shared="header"></header>
@@ -39,8 +39,45 @@
       <span data-copy="printTitleSuffix"> 방캐</span>
       <span data-copy="similarCharacter">나와 닮은 방캐</span>
       <span data-copy="compatibleCharacter">나와 어울리는 방캐</span>
+      <span data-copy="similarDescriptionTitle">닮은 점</span>
+      <span data-copy="similarFallback">여러 성향을 함께 살펴봤을 때 닮은 점이 많아요.</span>
+      <span data-copy="similar0Positive">둘 다 타인에게 먼저 다가가는 편이에요.</span>
+      <span data-copy="similar0Negative">둘 다 천천히 거리를 좁혀가는 편이에요.</span>
+      <span data-copy="similar1Positive">둘 다 떠오른걸 일단 시도해보는 편이에요.</span>
+      <span data-copy="similar1Negative">둘 다 차근차근 준비하고 움직이는 편이에요.</span>
+      <span data-copy="similar2Positive">둘 다 새로운 가능성에 마음이 끌리는 편이에요.</span>
+      <span data-copy="similar2Negative">둘 다 익숙하고 편안한 쪽을 고르는 편이에요.</span>
+      <span data-copy="similar3Positive">둘 다 함께할 때 먼저 방향을 제안하는 편이에요.</span>
+      <span data-copy="similar3Negative">둘 다 함께할 때 주변을 먼저 살피는 편이에요.</span>
+      <span data-copy="similar4Positive">둘 다 아쉬운 일이 있어도 다시 마음을 추스르는 편이에요.</span>
+      <span data-copy="similar4Negative">둘 다 마음에 걸리는 일을 오래 생각하는 편이에요.</span>
+      <span data-copy="similar5Positive">둘 다 걱정이 생기면 이야기로 나누는 편이에요.</span>
+      <span data-copy="similar5Negative">둘 다 속마음을 쉽게 꺼내지 않는 편이에요.</span>
+      <span data-copy="similar6Positive">둘 다 주변 사람들의 반응에 관심을 기울이는 편이에요.</span>
+      <span data-copy="similar6Negative">둘 다 각자의 생각에 집중하는 편이에요.</span>
+      <span data-copy="similar7Positive">둘 다 생각을 솔직하게 전하는 편이에요.</span>
+      <span data-copy="similar7Negative">둘 다 말을 신중하게 고르는 편이에요.</span>
+      <span data-copy="pairDescriptionTitle">어울리는 점</span>
+      <span data-copy="pairFallback">서로의 비슷한 점과 다른 점이 함께 어우러지는 조합이에요.</span>
+      <span data-copy="pairShared1Positive">떠오른 생각을 가볍게 시도하면서,</span>
+      <span data-copy="pairShared1Negative">비슷한 페이스로 차근차근 준비하면서,</span>
+      <span data-copy="pairShared2Positive">새로운 가능성에 함께 마음이 끌리면서,</span>
+      <span data-copy="pairShared2Negative">익숙하고 편안한 것을 함께 즐기면서,</span>
+      <span data-copy="pairShared4Positive">아쉬운 일이 있어도 다시 앞으로 나아가면서,</span>
+      <span data-copy="pairShared4Negative">마음에 걸리는 일을 오래 생각하는 편이면서,</span>
+      <span data-copy="pairShared5Positive">걱정이 생기면 이야기로 나누는 편이면서,</span>
+      <span data-copy="pairShared5Negative">속마음을 쉽게 꺼내지 않는 편이면서,</span>
+      <span data-copy="pairShared6Positive">주변 사람들의 반응에 관심을 기울이면서,</span>
+      <span data-copy="pairShared6Negative">각자의 생각에 집중하는 시간을 가지면서,</span>
+      <span data-copy="pairShared7Positive">생각을 솔직하게 전하는 편이면서,</span>
+      <span data-copy="pairShared7Negative">말을 신중하게 고르는 편이면서,</span>
+      <span data-copy="pairContrast0Positive">상대는 조금 더 먼저 다가가는 편이에요.</span>
+      <span data-copy="pairContrast0Negative">상대는 조금 더 천천히 가까워지는 편이에요.</span>
+      <span data-copy="pairContrast3Positive">상대는 함께할 때 방향을 먼저 제안하는 편이에요.</span>
+      <span data-copy="pairContrast3Negative">상대는 함께할 때 주변을 먼저 살피는 편이에요.</span>
       <span data-copy="myShape">나의 성향</span>
       <span data-copy="similarity">유사도</span>
+      <span data-copy="similarityReason">사람들 앞에서 망설이는 정도를 함께 고려했어요.</span>
       <span data-copy="compatibility">상성도</span>
       <span data-copy="axes">내 선택의 경향</span>
       <span data-copy="similar">다음으로 비슷한 방캐</span>

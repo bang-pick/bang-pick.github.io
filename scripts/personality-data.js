@@ -27,12 +27,16 @@ export const questions = [
       "전학 온 학교에서 밴드에 관심 있는 아이를 발견했다. 아직 이야기를 나눈 적은 없다.",
       "먼저 다가가 밴드 이야기를 꺼낸다",
       "앞으로 자연스럽게 가까워지길 기다린다",
+      "말을 걸고 싶지만, 갑자기 다가가면 이상하게 생각할까 봐 망설인다",
     ],
     ja: [
       "転校先でバンドに興味のあるクラスメイトを見つけた。まだ話したことはない。",
       "自分から近づき、バンドの話を始める",
       "これから自然と仲良くなるのを待つ",
+      "話しかけたいけれど、急に近づくと変に思われないか迷う",
     ],
+    scores: [[1], [-1], [-1], [0]],
+    anxiety: [null, null, -1, null],
   }],
   // 2
   [[0, 6], {
@@ -147,12 +151,16 @@ export const questions = [
       "합주 후 쉬는 시간, 한 멤버가 들뜬 목소리로 “우리 이대로면 다음 오디션도 합격할 수 있겠지?”라고 말했다.",
       "“아직 박자가 흔들리는 부분이 있어서 연습이 더 필요해”라고 말한다",
       "“지금도 좋지만, 박자를 조금 더 맞추면 더 자신 있게 도전할 수 있겠다”라고 말한다",
+      "연습이 더 필요하다고 생각하지만, 분위기를 깨뜨릴까 봐 말하지 못한다",
     ],
     ja: [
       "練習後の休憩時間、メンバーが弾んだ声で「私たち、このままなら次のオーディションも合格できるよね？」と言った。",
       "「まだリズムが揺れるところがあるから、もっと練習が必要だよ」と言う",
       "「今もいいけど、リズムをもう少し合わせたら、もっと自信を持って挑戦できそうだね」と言う",
+      "もっと練習が必要だと思うけれど、雰囲気を壊しそうで言えない",
     ],
+    scores: [[1], [-1], [null], [0]],
+    anxiety: [null, null, -1, null],
   }],
   // 11
   [3, {
@@ -173,12 +181,16 @@ export const questions = [
       "합주가 끝난 뒤, 멤버가 새로 바꾼 기타 소리가 어땠는지 물었다. 곡의 분위기와는 조금 다르게 느껴졌다.",
       "“이 소리는 곡 분위기랑 조금 안 맞는 것 같아”라고 말한다",
       "“곡 분위기에 맞게 소리를 조금 바꿔보면 어떨까?”라고 말한다",
+      "다르게 느껴졌다고 말하고 싶지만, 상처받을까 봐 괜찮다고 말한다",
     ],
     ja: [
       "練習の後、メンバーに新しく変えたギターの音はどうだったか聞かれた。曲の雰囲気とは少し違うと感じた。",
       "「この音は曲の雰囲気に少し合わない気がする」と言う",
       "「曲の雰囲気に合わせて音を少し変えてみたらどうかな？」と言う",
+      "違うと感じたことを伝えたいけれど、傷つけそうで「いいと思う」と言う",
     ],
+    scores: [[1], [-1], [null], [0]],
+    anxiety: [null, null, -1, null],
   }],
   // 13
   [[4, 6], {
@@ -195,6 +207,7 @@ export const questions = [
       "メロディがよくなかったのかと心配しながら楽譜を見直す",
     ],
     scores: [[0, 1], [1, -1], [-1, 0], [0, 0]],
+    anxiety: [null, 1, -1, null],
   }],
   // 14
   [5, {
@@ -241,12 +254,16 @@ export const questions = [
       "첫 라이브에 평소 친해지고 싶었던 사람을 초대하고 싶다.",
       "먼저 연락해서 공연에 초대한다",
       "마주쳤을 때 자연스럽게 공연 이야기를 꺼낸다",
+      "초대하고 싶지만 부담스러워할까 봐 연락하지 못한다",
     ],
     ja: [
       "初ライブに、前から仲良くなりたいと思っていた人を誘いたい。",
       "自分から連絡してライブに誘う",
       "直接会ったときに自然とライブの話をする",
+      "誘いたいけれど、相手に負担をかけそうで連絡できない",
     ],
+    scores: [[1], [-1], [-1], [0]],
+    anxiety: [null, null, -1, null],
   }],
   // 18
   [1, {
@@ -324,13 +341,17 @@ export const questions = [
     ko: [
       "라이브 MC 중, 준비한 멘트 뒤에 시간이 조금 남았다.",
       "그 순간 떠오른 말로 관객에게 더 이야기한다",
-      "준비한 멘트를 마무리하고 다음 곡으로 넘어간다",
+      "준비한 멘트로 충분하니, 마무리하고 다음 곡으로 넘어간다",
+      "무슨 말을 더 하고 싶지만, 관객 앞에서 말이 꼬일까 봐 준비한 멘트로 마무리한다",
     ],
     ja: [
       "ライブのMC中、用意したMCの後に少し時間が余った。",
       "その場で思いついた言葉をお客さんに伝える",
-      "用意したMCを締めくくり、次の曲へ進む",
+      "用意したMCで十分なので、締めくくって次の曲へ進む",
+      "もっと話したいけれど、お客さんの前で言葉に詰まりそうで、用意したMCで締めくくる",
     ],
+    scores: [[1], [-1], [null], [0]],
+    anxiety: [null, null, -1, null],
   }],
   // 24
     [6, {
@@ -399,6 +420,7 @@ export const questions = [
       "相手に忙しい用事があるのだと思う",
       "何か変なことを言ったのではと考え込む",
     ],
+    anxiety: [null, -1, null],
   }],
   // 29
   [5, {
@@ -460,16 +482,21 @@ export const questions = [
 export function scoreAnswers(answers) {
   const totals = axes.map(() => 0);
   const counts = axes.map(() => 0);
+  let anxietyTotal = 0;
+  let anxietyCount = 0;
+  let anxietyNegative = 0;
   questions.forEach(([axis, question], index) => {
     const combined = Array.isArray(axis);
     const axisList = combined ? axis : [axis];
     const answer = answers[index];
-    const scores = combined
-      ? question.scores[answer]
-      : [[1], [-1], [0]][answer];
-    axisList.forEach((item, i) => { counts[item]++; totals[item] += scores[i]; });
+    const scores = (question.scores || [[1], [-1], [0]])[answer];
+    axisList.forEach((item, i) => {
+      if (scores[i] !== null) { counts[item]++; totals[item] += scores[i]; }
+    });
+    const anxiety = question.anxiety?.[answer];
+    if (anxiety != null) { anxietyTotal += anxiety; anxietyCount++; if (anxiety === -1) anxietyNegative++; }
   });
-  return { totals, counts };
+  return { totals, counts, anxietyTotal, anxietyCount, anxietyNegative };
 }
 
 export function compatibilityDistance(values, profile) {
@@ -493,4 +520,31 @@ export const profiles = {
   'shiomi-hotaru': [-1,1,0,-1,-2,-3,3,-2], 'izawa-natsume': [1,-1,0,2,1,0,2,3], 'kotohira-nagi': [-1,-1,-2,-1,-2,-1,1,1], 'hamasaki-mahoro': [2,-2,1,1,0,1,1,0], 'izumi-houka': [2,2,2,2,-2,-3,2,0], 'sawami-kanata': [3,3,3,3,0,-2,2,2],
   'suga-raika': [3,2,2,3,1,2,0,2], 'mahashi-miku': [1,-2,-2,1,0,-2,1,1], 'yakura-yomogi': [-3,-2,-2,-2,-3,-3,3,-3], 'umezato-chieri': [2,2,1,2,3,1,0,2], 'shinomiya-shizuku': [-1,-2,1,-2,0,-2,1,0],
 };
+
+// 보조 판정용 초안: -3은 사람들 앞에서 불안이 큼, +3은 비교적 편안함.
+// 기존 여덟 축의 유사도와 별도로 사용하며, 캐릭터별로 직접 수정할 수 있다.
+export const anxietyProfiles = {
+  'toyama-kasumi': 3, 'hanazono-tae': 2, 'ushigome-rimi': -1, 'yamabuki-saya': 1, 'ichigaya-arisa': -1,
+  'mitake-ran': 0, 'aoba-moca': 2, 'uehara-himari': 2, 'udagawa-tomoe': 2, 'hazawa-tsugumi': 0,
+  'maruyama-aya': 0, 'hikawa-hina': 3, 'shirasagi-chisato': 1, 'yamato-maya': -1, 'wakamiya-eve': 2,
+  'minato-yukina': 2, 'hikawa-sayo': 0, 'imai-lisa': 2, 'udagawa-ako': 2, 'shirokane-rinko': -1,
+  'tsurumaki-kokoro': 3, 'seta-kaoru': 3, 'kitazawa-hagumi': 3, 'matsubara-kanon': -2, 'michelle': 0,
+  'kurata-mashiro': -3, 'kirigaya-toko': 2, 'hiromachi-nanami': 1, 'futaba-tsukushi': 0, 'yashio-rui': 1,
+  'layer-wakana-rei': 1, 'lock-asahi-rokka': -1, 'masking-sato-masuki': 2, 'pareo-nyubara-reona': 0, 'chu-tamade-chiyu': 2,
+  'takamatsu-tomori': -2, 'chihaya-anon': 2, 'kaname-rana': 2, 'nagasaki-soyo': 1, 'shiina-taki': -1,
+  'misumi-uika': -1, 'wakaba-mutsumi': -2, 'yahata-umiri': -1, 'yutenji-nyamu': 2, 'togawa-sakiko': 1,
+  'nakamachi-arale': 2, 'miyanaga-nonoka': 3, 'minetsuki-ritsu': -1, 'fuji-miyako': -2, 'sengoku-yuno': 1,
+  'shiomi-hotaru': -2, 'izawa-natsume': 2, 'kotohira-nagi': -1, 'hamasaki-mahoro': 2, 'izumi-houka': 1, 'sawami-kanata': 3,
+  'suga-raika': 2, 'mahashi-miku': 0, 'yakura-yomogi': -3, 'umezato-chieri': 3, 'shinomiya-shizuku': 0,
+};
+
+// 불안 선택 횟수에 따라 가까운 후보의 범위를 넓혀 보조적으로 비교한다.
+export function selectClosest(matches, anxietyTotal, anxietyCount, anxietyNegative) {
+  if (anxietyCount < 2 || anxietyNegative < 2) return matches[0];
+  const threshold = anxietyNegative === 2 ? 1 : anxietyNegative <= 4 ? 1.5 : 2;
+  const value = 3 * anxietyTotal / anxietyCount;
+  const nearest = matches[0].distance;
+  return matches.filter(({ character, distance }) => distance <= nearest + threshold + 1e-9 && anxietyProfiles[character.id] != null)
+    .sort((a, b) => Math.abs(anxietyProfiles[a.character.id] - value) - Math.abs(anxietyProfiles[b.character.id] - value) || a.distance - b.distance || a.order - b.order)[0] || matches[0];
+}
 

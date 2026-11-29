@@ -72,10 +72,10 @@ async function embeddedFontStyles(poster) {
     .map(([face]) => face)
     .filter((face) => /font-family:\s*["']?Pretendard JP Variable["']?/i.test(face));
   if (!faces.length) throw new Error(t('export.fontFaceError'));
-  const localFaces = getLanguage() === 'ja' ? [] : [...document.styleSheets].flatMap((sheet) => {
+  const localFaces = [...document.styleSheets].flatMap((sheet) => {
     try {
       return [...sheet.cssRules]
-        .filter((rule) => rule.type === CSSRule.FONT_FACE_RULE && /font-family:\s*["']?Godo/i.test(rule.cssText))
+        .filter((rule) => rule.type === CSSRule.FONT_FACE_RULE && ((getLanguage() !== 'ja' && /font-family:\s*["']?Godo/i.test(rule.cssText)) || (poster.querySelector('.personality-card-line') && /font-family:\s*["']?GeuriunNoltoSeogiTaenggu/i.test(rule.cssText))))
         .map((rule) => ({ face: rule.cssText, base: sheet.href || document.baseURI }));
     } catch {
       return [];
@@ -120,6 +120,7 @@ export async function savePosterImage(filename, { backgroundColor = null } = {})
   try {
     const fonts = [document.fonts.load('16px "Pretendard JP Variable"')];
     if (getLanguage() !== 'ja') fonts.push(document.fonts.load('700 42px "Godo"'));
+    if (poster.querySelector('.personality-card-line')) fonts.push(document.fonts.load('19px "GeuriunNoltoSeogiTaenggu"'));
     if (getComputedStyle(poster).fontFamily.includes('Montserrat')) fonts.push(document.fonts.load('650 17px "Montserrat"'));
     await Promise.all(fonts);
     await document.fonts.ready;
