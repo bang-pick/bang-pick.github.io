@@ -1,8 +1,8 @@
-import { getLanguage, bandName, characterName, t } from './language.js?v=20261130-10';
-import * as current from './personality-data.js?v=20261130-10';
+import { getLanguage, bandName, characterName, t } from './language.js?v=20261130-12';
+import * as current from './personality-data.js?v=20261130-13';
 import { characterLines } from './personality-character-lines.js?v=20261128-3';
-import { bands, characters } from './data.js?v=20261130-10';
-import { fitPosterPreview, savePosterImage } from './poster-export.js?v=20261130-10';
+import { bands, characters } from './data.js?v=20261130-12';
+import { fitPosterPreview, savePosterImage } from './poster-export.js?v=20261130-12';
 
 const koreanCopy = Object.fromEntries([...document.querySelector('#personality-copy').content.querySelectorAll('[data-copy]')].map((element) => [element.dataset.copy, element.textContent]));
 
@@ -69,10 +69,11 @@ function resultData() {
     distance: profiles[character.id].reduce((sum, value, axis) => sum + (value - values[axis]) ** 2, 0),
   })).sort((a, b) => a.distance - b.distance || a.order - b.order);
   const winnerMatch = current.selectClosest(matches, anxietyTotal, anxietyCount, anxietyNegative);
-  const compatibleMatch = matches.filter(({ character }) => character.id !== winnerMatch.character.id).map(({ character, order }) => ({
-    character, order, distance: current.compatibilityDistance(values, profiles[character.id]),
-  })).sort((a, b) => a.distance - b.distance || a.order - b.order)[0];
-  return { totals, counts, matches, winnerMatch, compatible: compatibleMatch.character, compatibilityDistance: compatibleMatch.distance };
+  const compatibilityMatches = matches.filter(({ character }) => character.id !== winnerMatch.character.id).map(({ character, order }) => ({
+    character, order, score: current.compatibilityScore(values, profiles[character.id]),
+  })).sort((a, b) => b.score - a.score || a.order - b.order);
+  const compatibleMatch = compatibilityMatches[0];
+  return { totals, counts, matches, winnerMatch, compatibilityMatches, compatible: compatibleMatch.character, compatibilityScore: compatibleMatch.score };
 }
 
 function portrait(character, className) {
@@ -105,15 +106,59 @@ function similarDescription(values, profile, copy) {
 }
 
 function pairDescription(values, profile, copy, lang) {
-  const shared = [1, 2, 4, 5, 6, 7]
-    .filter((axis) => values[axis] * profile[axis] > 0 && Math.min(Math.abs(values[axis]), Math.abs(profile[axis])) >= 0.75 && Math.abs(values[axis] - profile[axis]) <= 1.25)
-    .sort((a, b) => Math.min(Math.abs(values[b]), Math.abs(profile[b])) - Math.min(Math.abs(values[a]), Math.abs(profile[a])))[0];
-  const contrast = [0, 3]
-    .filter((axis) => values[axis] * profile[axis] < 0 && Math.abs(values[axis]) >= 0.6 && Math.abs(profile[axis]) >= 1)
-    .sort((a, b) => Math.abs(profile[b] - values[b]) - Math.abs(profile[a] - values[a]))[0];
-  if (shared === undefined || contrast === undefined) return '';
-  const direction = (value) => value > 0 ? 'Positive' : 'Negative';
-  return copy[`pairShared${shared}${direction(values[shared])}`] + (lang === 'ja' ? '' : ' ') + copy[`pairContrast${contrast}${direction(profile[contrast])}`];
+  const direction = value => value > 0 ? 'Positive' : 'Negative';
+
+  const shared = [1, 2, 3, 4, 5, 7]
+    .filter(axis => current.compatibilityWeights[axis] > 0)
+    .filter(axis => {
+      const a = values[axis];
+      const b = profile[axis];
+
+      return (
+        a * b > 0 &&
+        Math.min(Math.abs(a), Math.abs(b)) >= 0.75 &&
+        Math.abs(a - b) <= 1.25
+      );
+    })
+    .filter(axis => {
+      // 오래 걱정함·속마음을 감춤은 공통 장점으로 선택하지 않음
+      if (axis === 4 || axis === 5) {
+        return values[axis] > 0;
+      }
+
+      return true;
+    })
+    .sort((a, b) =>
+      current.compatibilityWeights[b] - current.compatibilityWeights[a] ||
+      Math.abs(values[a] - profile[a]) -
+        Math.abs(values[b] - profile[b]) ||
+      a - b
+    )
+    .map(axis => copy[`pairShared${axis}${direction(values[axis])}`])
+    .find(text => typeof text === 'string' && text.trim());
+
+  const a = values[0];
+  const b = profile[0];
+
+  const complement = Math.min(
+    1,
+    Math.max(0, (-a * b) / 2.25)
+  );
+
+  // 보완 보너스가 절반 이상이며, 속도 차이가 과하지 않을 때
+  const hasComplement =
+    a * b < 0 &&
+    complement >= 0.5 &&
+    Math.abs(a - b) <= 4.5;
+
+  const contrast = hasComplement
+    ? copy[`pairContrast0${direction(b)}`]
+    : '';
+
+  return [shared, contrast]
+    .filter(text => typeof text === 'string' && text.trim())
+    .map(text => text.trim())
+    .join(lang === 'ja' ? '' : ' ');
 }
 
 function render() {
@@ -127,7 +172,7 @@ function render() {
     const question = [...questionData[1][lang], (questionData[1].ko.length > 3 ? current.neutralCombinedOption : current.neutralOption)[lang]];
     app.innerHTML = `<section class="workspace personality-panel"><div class="personality-progress"><span>${c.question}</span><span>${index + 1} / ${questions.length}</span></div><div class="personality-progress-bar" aria-hidden="true"><span style="width:${(index + 1) / questions.length * 100}%"></span></div><h1 class="section-title personality-question" id="question-title">${escape(question[0])}</h1><fieldset class="personality-options" aria-labelledby="question-title">${question.slice(1).map((option, value) => `<label class="personality-option"><input type="radio" name="answer" value="${value}" ${answers[index] === value ? 'checked' : ''}><span>${escape(option)}</span></label>`).join('')}</fieldset><div class="personality-actions"><button class="personality-button secondary" data-action="previous">${c.previous}</button><button class="personality-button" data-action="next" ${answers[index] === null ? 'disabled' : ''}>${index === questions.length - 1 ? c.result : c.next}</button></div></section>`;
   } else {
-    const { totals, counts, matches, winnerMatch, compatible, compatibilityDistance } = resultData();
+    const { totals, counts, matches, winnerMatch, compatibilityMatches, compatible, compatibilityScore } = resultData();
     const winner = winnerMatch.character;
     const shapes = `<div class="personality-shapes">${shapeMarkup(totals.map((total, i) => total / counts[i]), c.myShape, 'personality-shape-user')}${shapeMarkup(current.profiles[winner.id].map(value => value / 3), characterName(winner), 'personality-shape-character')}</div>`;
     const axisMarkup = current.axes.map((axis, i) => {
@@ -141,8 +186,10 @@ function render() {
     }).join('');
     const score = (distance, maxDistance) => Math.floor(100 * (1 - Math.sqrt(distance / maxDistance)));
     const similarityText = (distance) => `${escape(c.similarity)} ${score(distance, current.axes.length * 36)}%`;
-    const compatibilityText = `${escape(c.compatibility)} ${score(compatibilityDistance, (current.axes.length - 2) * 36 + 2 * 4.5 ** 2)}%`;
-    const alternatives = matches.filter(({ character }) => character.id !== winner.id && character.id !== compatible.id).slice(0, 4).map(({ character, distance }) => `<div class="personality-match">${portrait(character, '')}<div><strong>${escape(characterName(character))}</strong><span>${escape(bandName(bandById[character.band]))}</span><span class="personality-match-score">${similarityText(distance)}</span></div></div>`).join('');
+    const compatibilityText = `${escape(c.compatibility)} ${compatibilityScore}%`;
+    const matchCard = (character, text) => `<div class="personality-match">${portrait(character, '')}<div><strong>${escape(characterName(character))}</strong><span>${escape(bandName(bandById[character.band]))}</span><span class="personality-match-score">${text}</span></div></div>`;
+    const alternatives = matches.filter(({ character }) => character.id !== winner.id && character.id !== compatible.id).slice(0, 2).map(({ character, distance }) => matchCard(character, similarityText(distance))).join('');
+    const compatibleAlternatives = compatibilityMatches.slice(1, 3).map(({ character, score }) => matchCard(character, `${escape(c.compatibility)} ${score}%`)).join('');
     const inverted = score(matches[0].distance, current.axes.length * 36) > score(winnerMatch.distance, current.axes.length * 36);
     const infoIcon = inverted ? `<button type="button" class="personality-score-info" data-action="similarity-info" aria-label="${escape(c.similarityReason)}" title="${escape(c.similarityReason)}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg></button>` : '';
     const characterCard = (character, label, text, icon = '') => `<article class="personality-result" style="--character-color:${escape(character.color)}"><div class="personality-result-portrait">${portrait(character, 'personality-portrait')}</div><span class="personality-result-score">${text}</span>${icon}<div class="personality-result-info"><p class="personality-result-caption">${escape(label)}</p><h2 class="personality-name">${escape(characterName(character))}</h2><p class="personality-sub">${escape(lang === 'ja' ? character.name : character.japanese)} · ${escape(character.part)}</p></div></article>`;
@@ -151,8 +198,8 @@ function render() {
     const similarText = similarDescription(values, current.profiles[winner.id], c);
     const pairText = pairDescription(values, current.profiles[compatible.id], c, lang);
     const pairMarkup = `<div class="personality-result-pair">${characterLine(winner)}<span aria-hidden="true"></span>${characterLine(compatible)}${characterCard(winner, c.similarCharacter, similarityText(winnerMatch.distance), infoIcon)}<span class="personality-result-times" aria-hidden="true">×</span>${characterCard(compatible, c.compatibleCharacter, compatibilityText)}<div class="personality-pair-description"><div><strong>${escape(c.similarDescriptionTitle)}</strong><p>${escape(similarText)}</p></div>${pairText ? `<div><strong>${escape(c.pairDescriptionTitle)}</strong><p>${escape(pairText)}</p></div>` : ''}</div></div>`;
-    const printMarkup = `<article class="print-poster personality-print"><header class="print-poster-header"><h2><span>${escape(c.printTitlePrefix)}</span><span class="personality-print-title-accent">${escape(c.printTitleHighlight)}</span><span>${escape(c.printTitleSuffix)}</span></h2></header>${pairMarkup}${shapes}<h2 class="personality-print-heading">${escape(c.axes)}</h2><div class="personality-axes personality-print-axes">${axisMarkup}</div><h2 class="personality-print-heading">${escape(c.similar)}</h2><div class="personality-matches">${alternatives}</div><footer class="print-poster-footer"><span>©BanG Dream! Project, Bushiroad All Rights Reserved.</span><span>${escape(t('poster.footer'))}</span></footer></article>`;
-    app.innerHTML = `<div class="personality-result-layout"><section class="workspace personality-panel"><h1 class="section-title personality-title">${c.resultTitle}</h1>${pairMarkup}${shapes}<h2 class="section-title personality-section-title">${c.axes}</h2><div class="personality-axes">${axisMarkup}</div><h2 class="section-title personality-section-title">${c.similar}</h2><div class="personality-matches">${alternatives}</div><p class="personality-result-note">${escape(c.resultNote)}</p></section><section class="picked-section personality-output"><div class="section-heading picked-heading"><h2>${escape(c.previewTitle)}</h2></div><div class="picked-panel"><div class="poster-preview-wrap"><div id="poster-preview" aria-label="${escape(c.previewTitle)}">${printMarkup}</div></div><button class="image-button" type="button" data-action="save" ${saving ? 'disabled' : ''}><span>${escape(c.saveImage)}</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></button></div><div class="personality-share"><h2 class="section-title personality-section-title"><label for="personality-share-url">${escape(c.shareLabel)}</label></h2><div class="personality-share-controls"><input id="personality-share-url" type="text" readonly value="${escape(resultUrl())}"><button class="personality-button secondary personality-copy-button" type="button" data-action="copy" aria-label="${escape(c.copyLink)}" title="${escape(c.copyLink)}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><p class="personality-share-status" role="status"></p></div><div class="personality-actions"><button class="personality-button secondary personality-restart-button" type="button" data-action="restart">${c.again}</button></div></section></div>`;
+    const printMarkup = `<article class="print-poster personality-print"><header class="print-poster-header"><h2><span>${escape(c.printTitlePrefix)}</span><span class="personality-print-title-accent">${escape(c.printTitleHighlight)}</span><span>${escape(c.printTitleSuffix)}</span></h2></header>${pairMarkup}${shapes}<h2 class="personality-print-heading">${escape(c.axes)}</h2><div class="personality-axes personality-print-axes">${axisMarkup}</div><div class="personality-match-groups"><section class="personality-match-group"><h2 class="personality-print-heading">${escape(c.similar)}</h2><div class="personality-matches">${alternatives}</div></section><section class="personality-match-group"><h2 class="personality-print-heading">${escape(c.nextCompatible)}</h2><div class="personality-matches">${compatibleAlternatives}</div></section></div><footer class="print-poster-footer"><span>©BanG Dream! Project, Bushiroad All Rights Reserved.</span><span>${escape(t('poster.footer'))}</span></footer></article>`;
+    app.innerHTML = `<div class="personality-result-layout"><section class="workspace personality-panel"><h1 class="section-title personality-title">${c.resultTitle}</h1>${pairMarkup}${shapes}<h2 class="section-title personality-section-title">${c.axes}</h2><div class="personality-axes">${axisMarkup}</div><div class="personality-match-groups"><section class="personality-match-group"><h2 class="section-title personality-section-title">${c.similar}</h2><div class="personality-matches">${alternatives}</div></section><section class="personality-match-group"><h2 class="section-title personality-section-title">${escape(c.nextCompatible)}</h2><div class="personality-matches">${compatibleAlternatives}</div></section></div><p class="personality-result-note">${escape(c.resultNote)}</p></section><section class="picked-section personality-output"><div class="section-heading picked-heading"><h2>${escape(c.previewTitle)}</h2></div><div class="picked-panel"><div class="poster-preview-wrap"><div id="poster-preview" aria-label="${escape(c.previewTitle)}">${printMarkup}</div></div><button class="image-button" type="button" data-action="save" ${saving ? 'disabled' : ''}><span>${escape(c.saveImage)}</span><svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 15V3"/><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 10 5 5 5-5"/></svg></button></div><div class="personality-share"><h2 class="section-title personality-section-title"><label for="personality-share-url">${escape(c.shareLabel)}</label></h2><div class="personality-share-controls"><input id="personality-share-url" type="text" readonly value="${escape(resultUrl())}"><button class="personality-button secondary personality-copy-button" type="button" data-action="copy" aria-label="${escape(c.copyLink)}" title="${escape(c.copyLink)}"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/></svg></button></div><p class="personality-share-status" role="status"></p></div><div class="personality-actions"><button class="personality-button secondary personality-restart-button" type="button" data-action="restart">${c.again}</button></div></section></div>`;
     fitPosterPreview();
   }
 }

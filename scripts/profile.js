@@ -1,8 +1,8 @@
-import { bands } from './data.js?v=20261130-10';
-import { bandName, characterName, getLanguage, t } from './language.js?v=20261130-10';
-import { savePosterImage, fitPosterPreview } from './poster-export.js?v=20261130-10';
-import { bandById, characterById, characterForm, characterImage, couplingName, bandLogo } from './poster.js?v=20261130-10';
-import { loadSongGroup, songDisplayName } from './song-data.js?v=20261130-10';
+import { bands } from './data.js?v=20261130-12';
+import { bandName, characterName, getLanguage, t } from './language.js?v=20261130-12';
+import { savePosterImage, fitPosterPreview } from './poster-export.js?v=20261130-12';
+import { bandById, characterById, characterForm, characterImage, couplingName, bandLogo } from './poster.js?v=20261130-12';
+import { loadSongGroup, songDisplayName } from './song-data.js?v=20261130-12';
 import { initProfileEffects } from './profile-effects.js?v=20261024-1';
 
 function profileSinceYear(saved, currentYear) {

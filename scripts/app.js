@@ -1,6 +1,6 @@
-import { bands, characters } from './data.js?v=20261130-10';
-import { bandName, characterName, getLanguage, otherCharacterName, t } from './language.js?v=20261130-10';
-import { renderRankEditor as renderRankRows } from './rank-editor.js?v=20261130-10';
+import { bands, characters } from './data.js?v=20261130-12';
+import { bandName, characterName, getLanguage, otherCharacterName, t } from './language.js?v=20261130-12';
+import { renderRankEditor as renderRankRows } from './rank-editor.js?v=20261130-12';
 import {
   bandById,
   bandLogo,
@@ -14,7 +14,7 @@ import {
   pickedEntries,
   renderPosterPreview,
   saveFavoritesImage,
-} from './poster.js?v=20261130-10';
+} from './poster.js?v=20261130-12';
 
 const bestNineLimit = 9;
 const storageKey = 'bandori-pick-v1';

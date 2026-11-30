@@ -1,4 +1,4 @@
-import { applyLanguage, t } from './language.js?v=20261130-10';
+import { applyLanguage, t } from './language.js?v=20261130-12';
 
 const response = await fetch('./shared-layout.html?v=20261130-10');
 if (!response.ok) throw new Error(t('layout.loadError'));

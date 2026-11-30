@@ -71,8 +71,32 @@ const ranked = globalThis.personalityTestImports.characters.map((character, orde
 const characterShape = app.innerHTML.match(/personality-shape-chart personality-shape-character[^>]*>.*?<polygon class="personality-shape-value" points="([^"]+)"/);
 const expectedY = (120 - 105 * (1 + data.profiles[ranked[0].character.id][0] / 3) / 2).toFixed(2);
 assert.equal(characterShape[1].split(' ')[0], `120.00,${expectedY}`);
-const compatibleDistance = Math.min(...ranked.slice(1).map(({ character }) => data.compatibilityDistance(Array(data.axes.length).fill(0), data.profiles[character.id])));
-assert.equal(Number(compatibleScore[1]), Math.floor(100 * (1 - Math.sqrt(compatibleDistance / ((data.axes.length - 2) * 36 + 2 * 4.5 ** 2)))));
+const bestCompatibility = Math.max(...ranked.slice(1).map(({ character }) => data.compatibilityScore(Array(data.axes.length).fill(0), data.profiles[character.id])));
+assert.equal(Number(compatibleScore[1]), bestCompatibility);
+const compatibilityRanked = ranked.slice(1).map(({ character, order }) => ({
+  character, order, score: data.compatibilityScore(Array(data.axes.length).fill(0), data.profiles[character.id]),
+})).sort((a, b) => b.score - a.score || a.order - b.order);
+const expectedSimilar = ranked.filter(({ character }) => character.id !== ranked[0].character.id && character.id !== compatibilityRanked[0].character.id).slice(0, 2);
+const expectedCompatible = compatibilityRanked.slice(1, 3);
+function checkAlternativeLists(similarHeading, compatibleHeading, similarityLabel, compatibilityLabel) {
+  const sections = app.innerHTML.split(/<h2 class="(?:section-title personality-section-title|personality-print-heading)">/);
+  for (const [heading, expected, label] of [[similarHeading, expectedSimilar, similarityLabel], [compatibleHeading, expectedCompatible, compatibilityLabel]]) {
+    const lists = sections.filter(section => section.startsWith(`${heading}</h2>`));
+    assert.equal(lists.length, 2);
+    for (const list of lists) {
+      const cards = [...list.split('</div></div></div>')[0].matchAll(/<strong>([^<]+)<\/strong><span>[^<]+<\/span><span class="personality-match-score">([^<]+)<\/span>/g)];
+      assert.equal(cards.length, 2);
+      assert.deepEqual(cards.map(card => card[1]), expected.map(item => item.character.name));
+      assert.deepEqual(cards.map(card => card[2]), expected.map(item => `${label} ${item.score ?? Math.floor(100 * (1 - Math.sqrt(item.distance / (data.axes.length * 36))))}%`));
+    }
+  }
+}
+checkAlternativeLists('다음으로 비슷한 방캐', '다음으로 어울리는 방캐', '유사도', '상성도');
+language = 'ja';
+documentHandlers['app-language-change']();
+checkAlternativeLists('次に似ているキャラクター', '次に相性のいいキャラクター', '類似度', '相性度');
+language = 'ko';
+documentHandlers['app-language-change']();
 assert(!app.innerHTML.includes('personality-band-match'));
 assert(!app.innerHTML.includes('personality-band-result'));
 assert.equal((app.innerHTML.match(/class="personality-result-caption"/g) || []).length, 4);
@@ -83,8 +107,29 @@ const copy = Object.fromEntries(labels.map(({ dataset, textContent }) => [datase
 assert.equal(globalThis.testSimilarDescription([-3, -2, 0, 0, 0, 0, 0, 0], data.profiles['kurata-mashiro'], copy), copy.similar0Negative);
 assert.equal(globalThis.testSimilarDescription(Array(8).fill(0), data.profiles['kurata-mashiro'], copy), copy.similarFallback);
 const sampleValues = [-0.75, -1.2, -2.25, -1.5, -1.8, -3, 1.2, 3];
-assert.equal(globalThis.testPairDescription(sampleValues, data.profiles['mahashi-miku'], copy, 'ko'), '익숙하고 편안한 것을 함께 즐기면서, 상대는 함께할 때 방향을 먼저 제안하는 편이에요.');
+assert.equal(globalThis.testPairDescription(sampleValues, data.profiles['mahashi-miku'], copy, 'ko'), copy.pairShared1Negative);
 assert.equal(globalThis.testPairDescription(Array(8).fill(0), data.profiles['mahashi-miku'], copy, 'ko'), '');
+assert.equal(globalThis.testPairDescription([0, 0, 0, 0, 0, 0, 3, 0], [0, 0, 0, 0, 0, 0, 3, 0], copy, 'ko'), '');
+assert.equal(globalThis.testPairDescription([0, -2, 0, 0, 0, 0, 0, 0], [0, -2, 0, 0, 0, 0, 0, 0], copy, 'ko'), copy.pairShared1Negative);
+assert.equal(globalThis.testPairDescription([-1, 0, 0, 0, 0, 0, 0, 0], [2, 0, 0, 0, 0, 0, 0, 0], copy, 'ko'), copy.pairContrast0Positive);
+assert.equal(globalThis.testPairDescription([-3, 0, 0, 0, 0, 0, 0, 0], [3, 0, 0, 0, 0, 0, 0, 0], copy, 'ko'), '');
+const japaneseCopy = Object.fromEntries(labels.map(({ dataset }) => [dataset.copy, japanese[`personality.${dataset.copy}`]]));
+assert.equal(globalThis.testPairDescription(sampleValues, data.profiles['mahashi-miku'], japaneseCopy, 'ja'), japaneseCopy.pairShared1Negative);
+for (const axis of [1, 2, 3, 4, 5, 7]) {
+  for (const value of [-2, 2]) {
+    const vector = Array(8).fill(0); vector[axis] = value;
+    const key = `pairShared${axis}${value > 0 ? 'Positive' : 'Negative'}`;
+    if ((axis === 4 || axis === 5) && value < 0) {
+      assert.equal(globalThis.testPairDescription(vector, vector, copy, 'ko'), '');
+      assert.equal(globalThis.testPairDescription(vector, vector, japaneseCopy, 'ja'), '');
+      continue;
+    }
+    assert.equal(globalThis.testPairDescription(vector, vector, copy, 'ko'), copy[key]);
+    assert.equal(globalThis.testPairDescription(vector, vector, japaneseCopy, 'ja'), japaneseCopy[key]);
+    assert.notEqual(copy[key], copy[`similar${axis}${value > 0 ? 'Positive' : 'Negative'}`]);
+    assert.notEqual(japaneseCopy[key], japaneseCopy[`similar${axis}${value > 0 ? 'Positive' : 'Negative'}`]);
+  }
+}
 assert(app.innerHTML.includes('제작자의 주관이 섞여있습니다.'));
 assert(app.innerHTML.includes(`result=v4-${choices.join('')}`));
 assert.equal((app.innerHTML.match(/한국어 대사/g) || []).length, 4);

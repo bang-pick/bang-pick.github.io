@@ -2,7 +2,7 @@ import { strict as assert } from 'node:assert';
 import { readFile } from 'node:fs/promises';
 
 const source = await readFile(new URL('../scripts/personality-data.js', import.meta.url));
-const { axes, questions, profiles, anxietyProfiles, scoreAnswers, selectClosest, compatibilityDistance } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
+const { axes, questions, profiles, anxietyProfiles, scoreAnswers, selectClosest, compatibilityScore } = await import(`data:text/javascript;base64,${source.toString('base64')}`);
 
 assert.equal(questions.length, 32);
 assert.equal(axes.length, 8);
@@ -17,8 +17,22 @@ const neutralAnswers = questions.map(([, text]) => text.ko.length - 1);
 const neutral = scoreAnswers(neutralAnswers);
 assert(neutral.counts.every((count) => count >= 3));
 assert(neutral.totals.every((total) => total === 0));
-assert(compatibilityDistance([3, 1, 0, 3, 0, 0, 0, 0], [-2, 1, 0, -2, 0, 0, 0, 0]) < compatibilityDistance([3, 1, 0, 3, 0, 0, 0, 0], [3, 1, 0, 3, 0, 0, 0, 0]));
-assert(compatibilityDistance([0, 3, 0, 0, 0, 0, 0, 0], [0, 3, 0, 0, 0, 0, 0, 0]) < compatibilityDistance([0, 3, 0, 0, 0, 0, 0, 0], [0, -3, 0, 0, 0, 0, 0, 0]));
+const zero = Array(8).fill(0);
+assert.equal(compatibilityScore(zero, zero), 96);
+const a = [...zero]; a[0] = 1.5;
+const b = [...zero]; b[0] = -1.5;
+assert.equal(compatibilityScore(a, b), 100);
+a[0] = 3; b[0] = -3;
+assert.equal(compatibilityScore(a, b), 90);
+for (const [axis, expected] of [[1, 61], [2, 69], [3, 86], [4, 95], [5, 61], [6, 96], [7, 69]]) {
+  const user = [...zero]; user[axis] = 3;
+  const other = [...zero]; other[axis] = -3;
+  assert.equal(compatibilityScore(user, other), expected);
+}
+for (const invalid of [null, [], Array(8).fill(4), Array(8).fill(NaN), Array(8)]) {
+  assert.throws(() => compatibilityScore(invalid, zero), RangeError);
+  assert.throws(() => compatibilityScore(zero, invalid), RangeError);
+}
 
 for (const axis of [4, 7]) {
   const relevant = questions.filter(([ids]) => (Array.isArray(ids) ? ids : [ids]).includes(axis));

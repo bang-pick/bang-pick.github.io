@@ -585,11 +585,99 @@ export function scoreAnswers(answers) {
   return { totals, counts, anxietyTotal, anxietyCount, anxietyNegative };
 }
 
-export function compatibilityDistance(values, profile) {
-  return profile.reduce((sum, value, axis) => {
-    const target = axis === 0 || axis === 3 ? -values[axis] * 0.5 : values[axis];
-    return sum + (value - target) ** 2;
+export const compatibilityWeights = [20, 20, 15, 5, 5, 20, 0, 15];
+
+export function compatibilityScore(values, profile) {
+  for (const vector of [values, profile]) {
+    const isValid =
+      Array.isArray(vector) &&
+      vector.length === compatibilityWeights.length &&
+      Array.from(vector).every(
+        value => Number.isFinite(value) && value >= -3 && value <= 3
+      );
+
+    if (!isValid) {
+      throw new RangeError(
+        "각 성향은 -3~3 범위의 숫자 8개여야 합니다."
+      );
+    }
+  }
+
+  const total = compatibilityWeights.reduce((sum, weight, axis) => {
+    if (weight === 0) return sum;
+
+    const a = values[axis];
+    const b = profile[axis];
+    const difference = Math.abs(a - b);
+
+    let score;
+
+    if (axis === 0) {
+      // 1축: 적당한 반대 성향에 최대 10점 보너스
+      const complement = Math.min(
+        1,
+        Math.max(0, (-a * b) / 2.25)
+      );
+
+      // 차이 4.5 초과부터 감점, 최대 25점
+      const excessiveDifference = Math.max(
+        0,
+        (difference - 4.5) / 1.5
+      );
+
+      score =
+        90 +
+        10 * complement -
+        25 * excessiveDifference ** 2;
+    } else if (axis === 4) {
+      // 5축: 음수일수록 걱정이 오래 남음
+      const worryA = Math.max(0, -a) / 3;
+      const worryB = Math.max(0, -b) / 3;
+
+      // 둘 다 오래 걱정할수록 커짐
+      const sharedWorry = worryA * worryB;
+
+      // 6축: 음수일수록 속마음을 감춤
+      const concealmentA = Math.max(0, -values[5]) / 3;
+      const concealmentB = Math.max(0, -profile[5]) / 3;
+
+      const sharedConcealment = concealmentA * concealmentB;
+
+      // 둘 다 오래 걱정하면 최대 50점 감점
+      const worryPenalty = 50 * sharedWorry;
+
+      // 거기에 둘 다 감추기까지 하면 최대 30점 추가 감점
+      const concealmentPenalty =
+        30 * sharedWorry * sharedConcealment;
+
+      // 회복 속도 차이는 최대 15점 감점
+      const pacePenalty = 15 * (difference / 6) ** 2;
+
+      score =
+        100 -
+        worryPenalty -
+        concealmentPenalty -
+        pacePenalty;
+    } else {
+      // 나머지 축: 작은 차이에 관대한 유사성 점수
+      score = 100 * (1 - (difference / 6) ** 2);
+    }
+
+    return sum + weight * score;
   }, 0);
+
+  const totalWeight = compatibilityWeights.reduce(
+    (sum, weight) => sum + weight,
+    0
+  );
+
+  const rawScore = total / totalWeight;
+
+  // 높게 몰리는 점수 보정
+  const gamma = 2;
+  const adjustedScore = 100 * (rawScore / 100) ** gamma;
+
+  return Math.round(adjustedScore);
 }
 
 export const profiles = {
@@ -601,9 +689,9 @@ export const profiles = {
   'kurata-mashiro': [-3,-2,-2,-2,-3,-2,1,0], 'kirigaya-toko': [3,2,3,2,2,2,0,2], 'hiromachi-nanami': [0,1,0,-2,-2,-2,2,-1], 'futaba-tsukushi': [1,-1,-1,2,-2,1,2,1], 'yashio-rui': [-2,-2,0,1,1,-1,0,2],
   'layer-wakana-rei': [0,-1,-1,-2,1,-1,2,1], 'lock-asahi-rokka': [1,-1,1,-1,-2,2,1,1], 'masking-sato-masuki': [1,1,0,-1,2,1,1,2], 'pareo-nyubara-reona': [2,1,1,-2,-1,0,2,2], 'chu-tamade-chiyu': [2,-1,3,3,0,-1,-2,3],
   'takamatsu-tomori': [-3,-2,1,-2,-3,0,2,-2], 'chihaya-anon': [3,2,2,3,1,-1,2,2], 'kaname-rana': [2,3,3,-2,2,-1,-3,3], 'nagasaki-soyo': [0,-2,-1,-1,-1,-3,3,1], 'shiina-taki': [-2,-1,-1,0,-2,-3,1,2],
-  'misumi-uika': [1,0,0,-1,-1,-2,2,-1], 'wakaba-mutsumi': [-3,-2,-1,-2,-2,-3,2,-1], 'yahata-umiri': [-1,-1,0,-2,1,-2,2,-1], 'yutenji-nyamu': [3,0,2,2,1,-2,2,2], 'togawa-sakiko': [1,-2,1,3,-2,-3,0,-1],
+  'misumi-uika': [1,0,0,-1,-2,-3,2,-1], 'wakaba-mutsumi': [-3,-2,-1,-2,-2,-3,2,-1], 'yahata-umiri': [-1,-1,0,-2,1,-2,2,-1], 'yutenji-nyamu': [3,0,2,2,1,-2,2,2], 'togawa-sakiko': [1,-2,1,3,-2,-3,0,-1],
   'nakamachi-arale': [1,2,3,2,-1,-1,0,3], 'miyanaga-nonoka': [3,3,1,0,1,1,1,2], 'minetsuki-ritsu': [0,-2,1,-1,-2,-2,2,-1], 'fuji-miyako': [-2,-2,1,-1,-2,-1,0,1], 'sengoku-yuno': [-1,-1,2,1,1,-2,-1,-1],
-  'shiomi-hotaru': [-1,-1,0,-1,-2,-3,3,-2], 'izawa-natsume': [1,-1,0,2,1,0,2,3], 'kotohira-nagi': [-1,-1,-2,-1,-2,-2,1,1], 'hamasaki-mahoro': [2,-2,-1,1,0,1,1,0], 'izumi-houka': [2,-1,2,2,0,-3,2,0], 'sawami-kanata': [3,3,3,3,0,-2,2,2],
+  'shiomi-hotaru': [-1,-1,0,-1,-2,-3,3,-2], 'izawa-natsume': [1,-1,0,2,1,0,2,3], 'kotohira-nagi': [-1,-1,-2,-2,-2,-2,1,1], 'hamasaki-mahoro': [2,-2,-1,1,0,1,1,0], 'izumi-houka': [2,-1,2,2,0,-3,2,0], 'sawami-kanata': [3,3,3,3,0,-2,2,2],
   'suga-raika': [3,2,2,3,1,2,0,2], 'mahashi-miku': [1,-2,-2,1,0,-2,1,1], 'yakura-yomogi': [-3,-2,-2,-2,-3,1,3,-1], 'umezato-chieri': [2,2,1,2,3,1,0,2], 'shinomiya-shizuku': [-1,-2,1,-2,0,-2,1,0],
 };
 

@@ -1,4 +1,4 @@
-import { getLanguage, t } from './language.js?v=20261130-10';
+import { getLanguage, t } from './language.js?v=20261130-12';
 
 export function fitPosterPreview() {
   const preview = document.querySelector('#poster-preview');

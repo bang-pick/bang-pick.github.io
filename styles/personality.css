@@ -55,9 +55,12 @@
 .personality-axis-labels span:last-child { text-align: right; }
 .personality-axis-track { position: relative; height: 7px; margin: 16px 0; border-radius: 5px; background: var(--line); }
 .personality-axis-user { position: absolute; top: 50%; width: 12px; height: 12px; border: 3px solid var(--accent); border-radius: 50%; background: var(--paper); transform: translate(-50%, -50%); }
-.personality-matches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.personality-match { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--personality-card-bg);}
-.personality-match img { width: 56px; height: 56px; object-fit: cover; object-position: top; border-radius: 4px; background: var(--character-color, var(--paper)); }
+.personality-match-groups { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.personality-match-group { min-width: 0; }
+.personality-matches { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.personality-match { display: flex; align-items: center; gap: 8px; min-width: 0; padding: 8px; border: 1px solid var(--line); border-radius: 10px; background: var(--personality-card-bg);}
+.personality-match img { flex: 0 0 48px; width: 48px; height: 48px; object-fit: cover; object-position: top; border-radius: 4px; background: var(--character-color, var(--paper)); }
+.personality-match div { min-width: 0; overflow-wrap: anywhere; }
 .personality-match span { display: block; color: var(--muted); font-size: 12px; }
 .personality-match .personality-match-score { color: var(--accent); font-weight: 700; }
 .personality-result-note { margin: 20px 0 0; color: var(--muted); font-size: 12px; line-height: 1.6; word-break: keep-all; }
@@ -87,8 +90,8 @@
 .personality-shapes + .personality-section-title, .personality-shapes + .personality-print-heading { margin-top: 24px; }
 .personality-print-axes .personality-axis-head { font-size: 16px; }
 .personality-print-axes .personality-axis-labels { font-size: 13px; }
-.personality-print .personality-matches { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-.personality-print .personality-match img { flex: 0 0 56px; }
+.personality-print .personality-matches { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.personality-print .personality-match img { flex-basis: 56px; width: 56px; height: 56px; }
 .personality-print .personality-match div { min-width: 0; overflow-wrap: anywhere; }
 @media (min-width: 1200px) {
   .personality-result-layout { grid-template-areas: "result picked"; grid-template-columns: minmax(0, 1fr) 400px; align-items: start; }
@@ -106,7 +109,7 @@
   .personality-result-times { font-size: 22px; }
   .personality-result-info { padding: 24px 10px 10px; }
   .personality-sub { font-size: 10px; }
-  .personality-matches { grid-template-columns: 1fr; }
+  .personality-panel .personality-match-groups { grid-template-columns: 1fr; gap: 0; }
 }
 @font-face {
   font-family: 'GeuriunNoltoSeogiTaenggu';

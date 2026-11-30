@@ -1,4 +1,4 @@
-import { getLanguage } from './language.js?v=20261130-10';
+import { getLanguage } from './language.js?v=20261130-12';
 
 const loadedGroups = new Map();
 
