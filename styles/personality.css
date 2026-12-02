@@ -68,13 +68,12 @@
 .personality-share-controls input { flex: 1; min-width: 0; padding: 10px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--paper); color: var(--ink); font: inherit; font-size: 13px; }
 .personality-copy-button { display: inline-flex; flex: 0 0 46px; align-items: center; justify-content: center; width: 46px; height: 46px; padding: 0; }
 .personality-copy-button svg { flex: 0 0 16px; }
-.personality-output .personality-actions { margin-top: 16px; }
-.personality-button.secondary.personality-restart-button { width: 100%; background: var(--paper); font-size: 14px; transition: border-color .18s ease, color .18s ease; }
+.personality-output .picked-heading { margin-bottom: 16px; }
 .personality-restart-button:hover, .personality-copy-button:hover { border-color: var(--accent); color: var(--accent); }
-.personality-share-note, .personality-share-status { color: var(--muted); font-size: 12px; line-height: 1.5; }
+.personality-share-status { margin: 6px 0 0; color: var(--muted); font-size: 12px; line-height: 1.5; }
 .personality-share-status:empty { display: none; }
 
-/* 미리보기와 저장 이미지에 공통으로 적용할 고정 크기 레이아웃 */
+/* 저장 이미지용 고정 크기 레이아웃 */
 .print-poster.personality-print { --personality-card-bg: #fff; width: 960px; }
 .personality-print .personality-result-pair { width: 620px; gap: 24px; margin: 32px auto 0; }
 .personality-print .personality-shapes { width: 320px; }

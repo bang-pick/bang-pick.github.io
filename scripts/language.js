@@ -109,7 +109,7 @@ const messages = {
     "personality.printTitlePrefix": "自分に",
     "personality.printTitleHighlight": "最も近い",
     "personality.printTitleSuffix": "キャラクター",
-    "personality.previewTitle": "画像プレビュー",
+    "personality.shareTitle": "結果の共有・やり直し",
     "personality.saveImage": "画像を保存",
     "personality.saveError": "画像を保存できませんでした。",
     "personality.shareLabel": "結果リンク",

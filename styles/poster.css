@@ -512,32 +512,29 @@
   text-align: center;
 }
 
-.image-button {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 10px;
-  min-height: 44px;
-  padding: 0 13px;
-  border: 1px solid var(--accent);
+.output-button {
+  min-height: 46px;
+  padding: 12px 20px;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: var(--accent);
-  color: #fff;
-  font-size: 13px;
+  background: var(--paper);
+  color: var(--ink);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  text-align: center;
   cursor: pointer;
-  transition: border-color .18s ease, background-color .18s ease, transform .18s ease;
+  transition: border-color .18s ease, background-color .18s ease, color .18s ease;
+}
+
+.image-button {
+  border-color: color-mix(in srgb, var(--accent) 38%, var(--line));
+  background: var(--accent-light);
 }
 
 .image-button:hover:not(:disabled) {
-  border-color: color-mix(in srgb, var(--accent) 88%, #000);
-  background: color-mix(in srgb, var(--accent) 88%, #000);
-  transform: translateY(-1px);
-}
-
-.image-button svg {
-  display: block;
-  width: 16px;
-  height: 16px;
+  border-color: var(--accent);
+  background: color-mix(in srgb, var(--accent) 16%, var(--paper));
 }
 
 .image-button:disabled {
@@ -564,11 +561,5 @@
 
   .picked-panel {
     gap: 12px;
-  }
-
-  .image-button {
-    min-height: 40px;
-    padding: 0 9px;
-    font-size: 12px;
   }
 }

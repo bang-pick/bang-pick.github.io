@@ -328,7 +328,6 @@ body > footer a:hover {
   body .scope-tab.selected, body .song-list button[aria-pressed="true"],
   body .language-toggle:hover { background-color: var(--accent-light); color: var(--accent); }
   body .profile-preview-wrap { background: #1d2028; }
-  body .image-button { color: #23121a; }
   body .image-button:disabled { background: #44414b; border-color: #44414b; color: #aaa5af; }
   @media (max-width: 760px) {
     body .intro::before { background: linear-gradient(180deg, #25242c 40%, #25242cf2 45%, #25242cbf 50%, #25242c40 60%, transparent 70%); }

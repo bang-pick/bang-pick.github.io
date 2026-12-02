@@ -109,10 +109,9 @@ async function embeddedFontStyles(poster) {
   ]).then((rules) => rules.join('\n'));
 }
 
-export async function savePosterImage(filename, { backgroundColor = null } = {}) {
-  const preview = document.querySelector('#poster-preview > .print-poster');
-  if (!preview) throw new Error(t('export.previewError'));
-  const poster = preview.cloneNode(true);
+export async function savePosterImage(filename, { backgroundColor = null, source = document.querySelector('#poster-preview > .print-poster') } = {}) {
+  if (!source) throw new Error(t('export.previewError'));
+  const poster = source.cloneNode(true);
   document.body.append(poster);
   poster.classList.add('print-poster-export');
   const width = poster.offsetWidth;

@@ -13,7 +13,13 @@ const handlers = {};
 const documentHandlers = {};
 const status = { textContent: '' };
 const field = { focus() {}, select() { this.selected = true; } };
-const app = { innerHTML: '', addEventListener: (name, fn) => { handlers[name] = fn; }, querySelector: (selector) => selector === '.personality-share-status' ? status : selector === '#personality-share-url' ? field : { disabled: false, focus() {} } };
+const printPoster = {};
+const shareElements = {
+  '.personality-share-status': status,
+  '#personality-share-url': field,
+  '#personality-print-template': { content: { firstElementChild: printPoster } },
+};
+const app = { innerHTML: '', addEventListener: (name, fn) => { handlers[name] = fn; }, querySelector: (selector) => shareElements[selector] ?? { disabled: false, focus() {} } };
 const saved = new Map();
 const choices = data.questions.map(([, text]) => text.ko.length - 1);
 const hash = `#result=v4-${choices.join('')}`;
@@ -26,15 +32,15 @@ globalThis.history = { replaceState() {} };
 globalThis.localStorage = { getItem: (key) => saved.get(key), setItem: (key, value) => saved.set(key, value) };
 let language = 'ko';
 const japanese = Object.fromEntries([...translations.matchAll(/"(personality\.[^"]+)":\s*"([^"]*)"/g)].map(([, key, value]) => [key, value]));
+let exported;
 globalThis.personalityTestImports = {
-  getLanguage: () => language, bandName: (band) => band.name, characterName: (character) => character.name,
+  getLanguage: () => language, characterName: (character) => character.name,
   t: (key) => japanese[key] ?? key, current: data,
   characterLines: Object.fromEntries(['chihaya-anon', 'nagasaki-soyo', 'takamatsu-tomori', 'shiina-taki', 'kaname-rana', 'toyama-kasumi'].map((id) => [id, { ko: '한국어 대사', ja: '日本語のセリフ' }])),
-  bands: ['test', 'test2', 'test3'].map((id) => ({ id, name: id, color: '#000', logo: 'test.png' })),
   characters: ['chihaya-anon', 'nagasaki-soyo', 'takamatsu-tomori', 'shiina-taki', 'kaname-rana', 'toyama-kasumi'].map((id, index) => ({ id, band: index < 4 ? 'test' : index === 4 ? 'test2' : 'test3', name: id, japanese: id, image: 'test.png', color: '#000', part: 'Gt.' })),
-  fitPosterPreview() {}, savePosterImage() {},
+  savePosterImage(filename, { source }) { exported = { filename, source }; },
 };
-const source = (await file('scripts/personality.js')).replace(/^import .*;\s*$/gm, '').replace(/^/, 'const { getLanguage, bandName, characterName, t, current, characterLines, bands, characters, fitPosterPreview, savePosterImage } = globalThis.personalityTestImports;\n') + '\nglobalThis.testPairDescription = pairDescription; globalThis.testSimilarDescription = similarDescription;';
+const source = (await file('scripts/personality.js')).replace(/^import .*;\s*$/gm, '').replace(/^/, 'const { getLanguage, characterName, t, current, characterLines, characters, savePosterImage } = globalThis.personalityTestImports;\n') + '\nglobalThis.testPairDescription = pairDescription; globalThis.testSimilarDescription = similarDescription;';
 await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`);
 assert.equal((app.innerHTML.match(/class="personality-axis"/g) || []).length, axesCount());
 assert(!app.innerHTML.includes('personality-axis-character'));
@@ -52,7 +58,16 @@ assert(!app.innerHTML.includes('personality-radar'));
 assert.equal((app.innerHTML.match(/class="personality-shape-user"/g) || []).length, 0);
 assert.equal((app.innerHTML.match(/personality-shape-chart personality-shape-user/g) || []).length, 2);
 assert.equal((app.innerHTML.match(/personality-shape-chart personality-shape-character/g) || []).length, 2);
-for (const result of app.innerHTML.split('<div id="poster-preview"')) {
+const [resultScreen, printTemplate] = app.innerHTML.split('<template id="personality-print-template">');
+assert(printTemplate.startsWith('<article class="print-poster personality-print">'));
+assert(!app.innerHTML.includes('id="poster-preview"'));
+const sharePanel = resultScreen.match(/<section class="picked-section personality-output"[^>]*>([\s\S]*?)<\/section>/)[1];
+assert(sharePanel.includes('>결과 공유 · 다시 하기</h2>'));
+const shareControls = [...sharePanel.matchAll(/id="personality-share-url"|data-action="(?:copy|save|restart)"/g)].map(([control]) => control);
+assert.deepEqual(shareControls, ['id="personality-share-url"', 'data-action="copy"', 'data-action="save"', 'data-action="restart"']);
+await handlers.click({ target: { closest: () => ({ dataset: { action: 'save' } }) } });
+assert.deepEqual(exported, { filename: 'bang-dream-personality.png', source: printPoster });
+for (const result of [resultScreen, printTemplate]) {
   assert(result.indexOf('class="personality-result-pair"') < result.indexOf('class="personality-shapes"'));
 }
 assert(app.innerHTML.includes('나의 성향'));
@@ -84,16 +99,17 @@ function checkAlternativeLists(similarHeading, compatibleHeading, similarityLabe
     const lists = sections.filter(section => section.startsWith(`${heading}</h2>`));
     assert.equal(lists.length, 2);
     for (const list of lists) {
-      const cards = [...list.split('</div></div></div>')[0].matchAll(/<strong>([^<]+)<\/strong><span>[^<]+<\/span><span class="personality-match-score">([^<]+)<\/span>/g)];
+      const cards = [...list.split('</div></div></div>')[0].matchAll(/<strong>([^<]+)<\/strong><span class="personality-match-score">([^<]+)<\/span>/g)];
       assert.equal(cards.length, 2);
       assert.deepEqual(cards.map(card => card[1]), expected.map(item => item.character.name));
       assert.deepEqual(cards.map(card => card[2]), expected.map(item => `${label} ${item.score ?? Math.floor(100 * (1 - Math.sqrt(item.distance / (data.axes.length * 36))))}%`));
     }
   }
 }
-checkAlternativeLists('다음으로 비슷한 방캐', '다음으로 어울리는 방캐', '유사도', '상성도');
+checkAlternativeLists('다음으로 닮은 방캐', '다음으로 어울리는 방캐', '유사도', '상성도');
 language = 'ja';
 documentHandlers['app-language-change']();
+assert(app.innerHTML.includes('>結果の共有・やり直し</h2>'));
 checkAlternativeLists('次に似ているキャラクター', '次に相性のいいキャラクター', '類似度', '相性度');
 language = 'ko';
 documentHandlers['app-language-change']();
